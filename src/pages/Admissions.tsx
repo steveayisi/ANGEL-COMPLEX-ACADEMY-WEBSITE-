@@ -957,7 +957,7 @@ const Admissions = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-lg">Phone</h3>
-                    <p className="text-gray-600">+233 24 469 0571</p>
+                    <p className="text-gray-600">+233 20 500 1335</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">
@@ -967,10 +967,7 @@ const Admissions = () => {
                   <div>
                     <h3 className="font-semibold text-lg">Email</h3>
                     <p className="text-gray-600">
-                      admissions@angelscomplexacademy.edu.gh
-                    </p>
-                    <p className="text-gray-600">
-                      info@angelscomplexacademy.edu.gh
+                      angelsacademyghana@gmail.com
                     </p>
                   </div>
                 </div>
