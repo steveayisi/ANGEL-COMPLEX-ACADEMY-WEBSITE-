@@ -5,9 +5,7 @@ import { DatabaseService, ContactMessage } from "../lib/database";
 import {
   MessageSquare,
   Mail,
-  Phone,
   User,
-  Calendar,
   CheckCircle,
   Eye,
   Trash2,

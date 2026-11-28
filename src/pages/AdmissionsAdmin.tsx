@@ -20,7 +20,12 @@ const AdmissionsAdmin = () => {
   const [error, setError] = useState<string>('');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<{
+    total: number;
+    pending: number;
+    accepted: number;
+    under_review: number;
+  } | null>(null);
 
   // Load admissions data
   useEffect(() => {
@@ -38,7 +43,7 @@ const AdmissionsAdmin = () => {
       } else {
         setError(result.error || 'Failed to load admissions');
       }
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred');
     } finally {
       setLoading(false);

@@ -451,7 +451,11 @@ export default function AdminUpdates() {
                                 : "text-green-600 hover:text-green-800"
                             }
                             aria-label={`${update.is_published ? "Unpublish" : "Publish"} ${update.title}`}
-                            title={update.is_published ? "Unpublish update" : "Publish update"}
+                            title={
+                              update.is_published
+                                ? "Unpublish update"
+                                : "Publish update"
+                            }
                           >
                             {update.is_published ? (
                               <EyeOff className="h-5 w-5" />

@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, Trash2, CheckCircle, Clock, XCircle } from "lucide-react";
-import { DatabaseService } from "../lib/database";
+import { LogOut } from "lucide-react";
+import { DatabaseService, type AdmissionRecord } from "../lib/database";
 import { supabase } from "../supabaseClient";
 
 const AdminAdmissions = () => {
   const navigate = useNavigate();
-  const [admissions, setAdmissions] = useState<any[]>([]);
+  const [admissions, setAdmissions] = useState<AdmissionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [adminEmail, setAdminEmail] = useState("");
   const [adminName, setAdminName] = useState("");
@@ -36,7 +36,7 @@ const AdminAdmissions = () => {
       setAdminName(
         user.user_metadata?.full_name || user.email?.split("@")[0] || "Admin"
       );
-    } catch (error) {
+    } catch {
       navigate("/admin/login");
     }
   };
@@ -59,7 +59,7 @@ const AdminAdmissions = () => {
         setMessage("Failed to fetch admissions");
         setMessageType("error");
       }
-    } catch (error) {
+    } catch {
       console.error("Error fetching admissions:", error);
       setMessage("Error fetching admissions");
       setMessageType("error");
@@ -84,7 +84,7 @@ const AdminAdmissions = () => {
         setMessage("Failed to update status");
         setMessageType("error");
       }
-    } catch (error) {
+    } catch {
       setMessage("Error updating status");
       setMessageType("error");
     }
@@ -299,7 +299,7 @@ const AdminAdmissions = () => {
                           onChange={(e) =>
                             handleStatusChange(
                               admission.id,
-                              e.target.value as any
+                              e.target.value as AdmissionRecord["application_status"]
                             )
                           }
                           className={`px-3 py-1 rounded-full text-sm font-medium cursor-pointer ${getStatusColor(

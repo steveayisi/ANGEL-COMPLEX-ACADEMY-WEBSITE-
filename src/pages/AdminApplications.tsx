@@ -4,16 +4,13 @@ import {
   LogOut,
   Download,
   Trash2,
-  CheckCircle,
-  Clock,
-  XCircle,
 } from "lucide-react";
 import { DatabaseService, type JobApplication } from "../lib/database";
 import { supabase } from "../supabaseClient";
 
 const AdminApplications = () => {
   const navigate = useNavigate();
-  const [applications, setApplications] = useState<any[]>([]);
+  const [applications, setApplications] = useState<JobApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [adminEmail, setAdminEmail] = useState("");
   const [adminName, setAdminName] = useState("");
@@ -43,7 +40,7 @@ const AdminApplications = () => {
       setAdminName(
         user.user_metadata?.full_name || user.email?.split("@")[0] || "Admin"
       );
-    } catch (error) {
+    } catch {
       navigate("/admin/login");
     }
   };
@@ -64,7 +61,7 @@ const AdminApplications = () => {
         setMessage("Failed to fetch applications");
         setMessageType("error");
       }
-    } catch (error) {
+    } catch {
       console.error("Error fetching applications:", error);
       setMessage("Error fetching applications");
       setMessageType("error");
@@ -89,7 +86,7 @@ const AdminApplications = () => {
         setMessage("Failed to update status");
         setMessageType("error");
       }
-    } catch (error) {
+    } catch {
       setMessage("Error updating status");
       setMessageType("error");
     }
@@ -109,7 +106,7 @@ const AdminApplications = () => {
           setMessage("Failed to delete application");
           setMessageType("error");
         }
-      } catch (error) {
+      } catch {
         setMessage("Error deleting application");
         setMessageType("error");
       }
@@ -121,17 +118,23 @@ const AdminApplications = () => {
     navigate("/admin/login");
   };
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "pending":
-        return <Clock className="w-4 h-4" />;
-      case "reviewed":
-        return <CheckCircle className="w-4 h-4" />;
-      case "rejected":
-        return <XCircle className="w-4 h-4" />;
-      default:
-        return null;
+  const openResume = async (resumePath: string) => {
+    if (resumePath.startsWith("http://") || resumePath.startsWith("https://")) {
+      window.open(resumePath, "_blank", "noopener,noreferrer");
+      return;
     }
+
+    const { data, error } = await supabase.storage
+      .from("applications")
+      .createSignedUrl(resumePath, 300);
+
+    if (error || !data?.signedUrl) {
+      setMessage("Could not open resume");
+      setMessageType("error");
+      return;
+    }
+
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   };
 
   const getStatusColor = (status: string) => {
@@ -324,7 +327,7 @@ const AdminApplications = () => {
                         <select
                           value={app.status}
                           onChange={(e) =>
-                            handleStatusChange(app.id, e.target.value as any)
+                            handleStatusChange(app.id, e.target.value as JobApplication["status"])
                           }
                           className={`px-3 py-1 rounded-full text-sm font-medium cursor-pointer ${getStatusColor(
                             app.status
@@ -342,24 +345,14 @@ const AdminApplications = () => {
                         <div className="flex gap-2">
                           {app.resume_url &&
                             app.resume_url !== "No resume uploaded" && (
-                              <a
-                                href={app.resume_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => {
-                                  console.log("Resume URL:", app.resume_url);
-                                  if (!app.resume_url.startsWith("http")) {
-                                    e.preventDefault();
-                                    alert(
-                                      "Invalid resume URL: " + app.resume_url
-                                    );
-                                  }
-                                }}
+                              <button
+                                type="button"
+                                onClick={() => openResume(app.resume_url)}
                                 className="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1"
                               >
                                 <Download size={16} />
                                 Resume
-                              </a>
+                              </button>
                             )}
                           <button
                             onClick={() => handleDelete(app.id)}
@@ -409,7 +402,7 @@ const AdminApplications = () => {
                     <select
                       value={app.status}
                       onChange={(e) =>
-                        handleStatusChange(app.id, e.target.value as any)
+                        handleStatusChange(app.id, e.target.value as JobApplication["status"])
                       }
                       className={`flex-1 px-2 py-1 rounded text-xs font-medium cursor-pointer ${getStatusColor(
                         app.status

@@ -3,6 +3,7 @@ import { supabase } from "../supabaseClient";
 export interface JobApplication {
   id?: string;
   job_id: string;
+  jobs?: { title: string };
   full_name: string;
   email: string;
   phone: string;
@@ -1159,7 +1160,7 @@ export class DatabaseService {
   // Staff Management Methods
 
   // Create new staff member
-  static async createStaff(
+  static async createStaffLegacy(
     staff: Omit<Staff, "id" | "created_at" | "updated_at">,
   ) {
     try {
@@ -1185,7 +1186,7 @@ export class DatabaseService {
   }
 
   // Get all staff members
-  static async getAllStaff() {
+  static async getAllStaffLegacy() {
     try {
       const { data, error } = await supabase
         .from("staff")
@@ -1208,7 +1209,7 @@ export class DatabaseService {
   }
 
   // Get active staff members only
-  static async getActiveStaff() {
+  static async getActiveStaffLegacy() {
     try {
       const { data, error } = await supabase
         .from("staff")
@@ -1232,7 +1233,7 @@ export class DatabaseService {
   }
 
   // Get proprietress
-  static async getProprietress() {
+  static async getProprietressLegacy() {
     try {
       const { data, error } = await supabase
         .from("staff")
@@ -1258,7 +1259,7 @@ export class DatabaseService {
   }
 
   // Get key staff members
-  static async getKeyStaff() {
+  static async getKeyStaffLegacy() {
     try {
       const { data, error } = await supabase
         .from("staff")
@@ -1283,7 +1284,7 @@ export class DatabaseService {
   }
 
   // Update staff member
-  static async updateStaff(id: string, updates: Partial<Staff>) {
+  static async updateStaffLegacy(id: string, updates: Partial<Staff>) {
     try {
       const { data, error } = await supabase
         .from("staff")
@@ -1308,7 +1309,7 @@ export class DatabaseService {
   }
 
   // Delete staff member
-  static async deleteStaff(id: string) {
+  static async deleteStaffLegacy(id: string) {
     try {
       const { error } = await supabase.from("staff").delete().eq("id", id);
 
@@ -1328,7 +1329,7 @@ export class DatabaseService {
   }
 
   // Toggle staff active status
-  static async toggleStaffStatus(id: string, isActive: boolean) {
+  static async toggleStaffStatusLegacy(id: string, isActive: boolean) {
     try {
       const { data, error } = await supabase
         .from("staff")

@@ -57,17 +57,11 @@ CREATE POLICY "Public can insert admissions" ON admissions
     TO public
     WITH CHECK (true);
 
--- Create a policy to allow public viewing (for now - can be restricted later)
-CREATE POLICY "Public can view admissions" ON admissions
+-- Admissions contain personal information and must not be publicly readable.
+CREATE POLICY "Authenticated users can view admissions" ON admissions
     FOR SELECT
-    TO public
+    TO authenticated
     USING (true);
-
--- For production, you might want to restrict SELECT to authenticated users only:
--- CREATE POLICY "Authenticated can view admissions" ON admissions
---     FOR SELECT
---     TO authenticated
---     USING (true);
 
 -- Create a function to update the updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()

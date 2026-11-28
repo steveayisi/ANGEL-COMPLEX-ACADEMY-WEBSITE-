@@ -16,6 +16,7 @@ import AdminUpdates from "./pages/AdminUpdates";
 import AdminAnnouncements from "./pages/AdminAnnouncements";
 import AdminContactMessages from "./pages/AdminContactMessages";
 import AdminStaff from "./pages/AdminStaff";
+import AdminRoute from "./components/AdminRoute";
 
 function App() {
   return (
@@ -23,13 +24,13 @@ function App() {
       <Routes>
         {/* Admin Routes (without Layout) */}
         <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin/jobs" element={<AdminJobs />} />
-        <Route path="/admin/applications" element={<AdminApplications />} />
-        <Route path="/admin/admissions" element={<AdminAdmissions />} />
-        <Route path="/admin/updates" element={<AdminUpdates />} />
-        <Route path="/admin/announcements" element={<AdminAnnouncements />} />
-        <Route path="/admin/contact-messages" element={<AdminContactMessages />} />
-        <Route path="/admin/staff" element={<AdminStaff />} />
+        <Route path="/admin/jobs" element={<AdminRoute><AdminJobs /></AdminRoute>} />
+        <Route path="/admin/applications" element={<AdminRoute><AdminApplications /></AdminRoute>} />
+        <Route path="/admin/admissions" element={<AdminRoute><AdminAdmissions /></AdminRoute>} />
+        <Route path="/admin/updates" element={<AdminRoute><AdminUpdates /></AdminRoute>} />
+        <Route path="/admin/announcements" element={<AdminRoute><AdminAnnouncements /></AdminRoute>} />
+        <Route path="/admin/contact-messages" element={<AdminRoute><AdminContactMessages /></AdminRoute>} />
+        <Route path="/admin/staff" element={<AdminRoute><AdminStaff /></AdminRoute>} />
 
         {/* Public Routes (with Layout) */}
         <Route

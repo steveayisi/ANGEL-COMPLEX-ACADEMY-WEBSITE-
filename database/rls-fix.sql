@@ -13,30 +13,7 @@ CREATE POLICY "Public can insert admissions" ON admissions
     TO public
     WITH CHECK (true);
 
-CREATE POLICY "Public can view admissions" ON admissions
+CREATE POLICY "Authenticated users can view admissions" ON admissions
     FOR SELECT
-    TO public
+    TO authenticated
     USING (true);
-
--- Test the fix by inserting a sample record
-INSERT INTO admissions (
-    parent_name, 
-    parent_phone, 
-    parent_email,
-    child_name, 
-    child_gender, 
-    child_age, 
-    desired_level
-) VALUES (
-    'Test Parent Fix', 
-    '+233241234567', 
-    'testfix@example.com',
-    'Test Child Fix', 
-    'male', 
-    5, 
-    'kg1'
-);
-
--- If the above INSERT works, the fix is successful
--- You can delete the test record with:
--- DELETE FROM admissions WHERE parent_name = 'Test Parent Fix';

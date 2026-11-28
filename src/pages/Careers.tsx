@@ -15,9 +15,6 @@ import {
 import { DatabaseService, type JobOpening } from "../lib/database";
 import { supabase } from "../supabaseClient";
 
-// Import background image
-import angelspic from "../assets/angelspic.jpg";
-
 const Careers = () => {
   const [formData, setFormData] = useState({
     fullName: "",
@@ -115,13 +112,8 @@ const Careers = () => {
 
         console.log("Upload successful:", uploadData);
 
-        // Get public URL
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("applications").getPublicUrl(filePath);
-
-        console.log("Public URL generated:", publicUrl);
-        resumeUrl = publicUrl;
+        // Store the private object path; public URLs must not be generated.
+        resumeUrl = filePath;
       }
 
       const applicationData = {
