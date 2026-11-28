@@ -126,22 +126,69 @@ BEGIN
 END;
 $$;
 
--- 6. Storage: keep the applications bucket private and allow anon uploads,
--- while allowing only administrators to read/delete uploaded files.
-UPDATE storage.buckets SET public = false WHERE id = 'applications';
+-- 6. Keep applicant resumes private and publish only CMS media.
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'applications',
+  'applications',
+  false,
+  5242880,
+  ARRAY[
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ]
+)
+ON CONFLICT (id) DO UPDATE
+SET public = false,
+    file_size_limit = 5242880,
+    allowed_mime_types = ARRAY[
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    ];
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'news-media',
+  'news-media',
+  true,
+  52428800,
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm']
+)
+ON CONFLICT (id) DO UPDATE
+SET public = true,
+    file_size_limit = 52428800,
+    allowed_mime_types = ARRAY[
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'video/mp4',
+      'video/webm'
+    ];
 
 DROP POLICY IF EXISTS "Public applications bucket upload" ON storage.objects;
 DROP POLICY IF EXISTS "Authenticated users can read application files" ON storage.objects;
+DROP POLICY IF EXISTS "Public resume uploads" ON storage.objects;
 DROP POLICY IF EXISTS "Admins manage application files" ON storage.objects;
+DROP POLICY IF EXISTS "Admins manage news media" ON storage.objects;
 
-CREATE POLICY "Public applications bucket upload" ON storage.objects
+CREATE POLICY "Public resume uploads" ON storage.objects
   FOR INSERT TO anon, authenticated
-  WITH CHECK (bucket_id = 'applications');
+  WITH CHECK (
+    bucket_id = 'applications'
+    AND (storage.foldername(name))[1] = 'resumes'
+  );
 
 CREATE POLICY "Admins manage application files" ON storage.objects
   FOR ALL TO authenticated
   USING (bucket_id = 'applications' AND is_admin())
   WITH CHECK (bucket_id = 'applications' AND is_admin());
+
+CREATE POLICY "Admins manage news media" ON storage.objects
+  FOR ALL TO authenticated
+  USING (bucket_id = 'news-media' AND is_admin())
+  WITH CHECK (bucket_id = 'news-media' AND is_admin());
 
 -- Add actual users after creating them in Supabase Authentication:
 -- INSERT INTO admin_users (user_id) VALUES ('<authenticated-user-uuid>');

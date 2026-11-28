@@ -72,9 +72,9 @@ const Contact = () => {
       icon: Phone,
       title: "Phone Numbers",
       details: [
-        "+233 24 123 4567 (Main Office)",
-        "+233 20 987 6543 (Admissions)",
-        "+233 24 555 8888 (Emergency)",
+        "+233 20 500 1335 (Main Office)",
+        // "+233 20 987 6543 (Admissions)",
+        // "+233 24 555 8888 (Emergency)",
       ],
       color: "bg-blue-100 text-blue-600",
     },
@@ -82,9 +82,9 @@ const Contact = () => {
       icon: Mail,
       title: "Email Addresses",
       details: [
-        "info@angelscomplexacademy.edu.gh",
-        "admissions@angelscomplexacademy.edu.gh",
-        "head@angelscomplexacademy.edu.gh",
+        "angelsaacademyghana@gmail",
+        // "admissions@angelscomplexacademy.edu.gh",
+        // "head@angelscomplexacademy.edu.gh",
       ],
       color: "bg-green-100 text-green-600",
     },
@@ -114,26 +114,26 @@ const Contact = () => {
     {
       name: "Administration",
       contact: "admin@angelscomplexacademy.edu.gh",
-      phone: "+233 24 123 4567",
-      head: "Mrs. Regina Opoku Ansah",
+      phone: "+233 20 500 1335",
+      // head: "Mrs. Regina Opoku Ansah",
     },
     {
       name: "Admissions Office",
       contact: "admissions@angelscomplexacademy.edu.gh",
-      phone: "+233 20 987 6543",
-      head: "Mr. Prince Ansong",
+      phone: "+233 20 500 1335",
+      // head: "Mr. Prince Ansong",
     },
     {
       name: "Academic Affairs",
       contact: "academic@angelscomplexacademy.edu.gh",
       phone: "+233 24 456 7890",
-      head: "Mr. Prince Ansong",
+      // head: "Mr. Prince Ansong",
     },
     {
       name: "Finance Office",
       contact: "finance@angelscomplexacademy.edu.gh",
       phone: "+233 20 345 6789",
-      head: "Mr. Maxwel Ansah",
+      // head: "Mr. Maxwel Ansah",
     },
   ];
   const showDepartmentContacts = false;
@@ -392,7 +392,7 @@ const Contact = () => {
                   Get instant responses to your questions
                 </p>
                 <a
-                  href="https://wa.me/233244690571?text=Hello%20Angels%20Complex%20Academy,%20I%20would%20like%20to%20inquire%20about..."
+                  href="https://wa.me/233205001335?text=Hello%20Angels%20Complex%20Academy,%20I%20would%20like%20to%20inquire%20about..."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center w-full bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 transition-colors font-semibold text-center"
@@ -477,19 +477,19 @@ const Contact = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
-              href="tel:+233245558888"
+              href="tel:+233205001335"
               className="flex items-center justify-center hover:text-red-100 transition-colors"
             >
               <Phone className="h-6 w-6 mr-2" />
-              <span className="text-xl font-semibold">+233 24 555 8888</span>
+              <span className="text-xl font-semibold">+233 20 500 1335</span>
             </a>
             <a
-              href="mailto:emergency@angelscomplexacademy.edu.gh"
+              href="mailto:angelsacademyghana@gmail.com"
               className="flex items-center justify-center hover:text-red-100 transition-colors"
             >
               <Mail className="h-6 w-6 mr-2" />
               <span className="text-xl font-semibold">
-                emergency@angelscomplexacademy.edu.gh
+                angelsacademyghana@gmail.com
               </span>
             </a>
           </div>

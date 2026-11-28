@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus,
@@ -44,12 +44,7 @@ const AdminStaff: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  useEffect(() => {
-    void checkAuth();
-    void fetchStaff();
-  }, []);
-
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -59,16 +54,21 @@ const AdminStaff: React.FC = () => {
     }
     setAdminName(user.user_metadata?.full_name || user.email?.split("@")[0] || "Admin");
     setAdminEmail(user.email || "");
-  };
+  }, [navigate]);
 
-  const fetchStaff = async () => {
+  const fetchStaff = useCallback(async () => {
     setLoading(true);
     const result = await DatabaseService.getAllStaff();
     if (result.success && result.data) {
       setStaffList(result.data);
     }
     setLoading(false);
-  };
+  }, []);
+
+  useEffect(() => {
+    void checkAuth();
+    void fetchStaff();
+  }, [checkAuth, fetchStaff]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();

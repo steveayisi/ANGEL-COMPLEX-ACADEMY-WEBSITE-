@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DatabaseService, Announcement } from "../lib/database";
 import { supabase } from "../supabaseClient";
@@ -16,12 +16,7 @@ const AdminAnnouncements = () => {
     is_active: true,
   });
 
-  useEffect(() => {
-    void checkAuth();
-    void fetchAnnouncements();
-  }, []);
-
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -29,14 +24,19 @@ const AdminAnnouncements = () => {
     if (!user) {
       navigate("/admin/login");
     }
-  };
+  }, [navigate]);
 
-  const fetchAnnouncements = async () => {
+  const fetchAnnouncements = useCallback(async () => {
     const result = await DatabaseService.getAllAnnouncements();
     if (result.success && result.data) {
       setAnnouncements(result.data);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    void checkAuth();
+    void fetchAnnouncements();
+  }, [checkAuth, fetchAnnouncements]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

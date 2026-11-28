@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus,
@@ -41,13 +41,7 @@ const AdminJobs = () => {
   const [requirementInput, setRequirementInput] = useState("");
   const [responsibilityInput, setResponsibilityInput] = useState("");
 
-  // Check authentication and fetch jobs
-  useEffect(() => {
-    checkAuth();
-    fetchJobs();
-  }, []);
-
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     try {
       const {
         data: { user },
@@ -63,9 +57,9 @@ const AdminJobs = () => {
     } catch {
       navigate("/admin/login");
     }
-  };
+  }, [navigate]);
 
-  const fetchJobs = async () => {
+  const fetchJobs = useCallback(async () => {
     setLoading(true);
     const result = await DatabaseService.getAllJobOpenings();
     if (result.success && result.data) {
@@ -76,7 +70,13 @@ const AdminJobs = () => {
       setMessageType("error");
     }
     setLoading(false);
-  };
+  }, []);
+
+  // Check authentication and fetch jobs
+  useEffect(() => {
+    void checkAuth();
+    void fetchJobs();
+  }, [checkAuth, fetchJobs]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();

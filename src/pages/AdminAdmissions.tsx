@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { DatabaseService, type AdmissionRecord } from "../lib/database";
@@ -18,12 +18,7 @@ const AdminAdmissions = () => {
     "success"
   );
 
-  useEffect(() => {
-    checkAuth();
-    fetchAdmissions();
-  }, [filterStatus]);
-
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     try {
       const {
         data: { user },
@@ -39,9 +34,9 @@ const AdminAdmissions = () => {
     } catch {
       navigate("/admin/login");
     }
-  };
+  }, [navigate]);
 
-  const fetchAdmissions = async () => {
+  const fetchAdmissions = useCallback(async () => {
     setLoading(true);
     try {
       let result;
@@ -59,13 +54,18 @@ const AdminAdmissions = () => {
         setMessage("Failed to fetch admissions");
         setMessageType("error");
       }
-    } catch {
+    } catch (error) {
       console.error("Error fetching admissions:", error);
       setMessage("Error fetching admissions");
       setMessageType("error");
     }
     setLoading(false);
-  };
+  }, [filterStatus]);
+
+  useEffect(() => {
+    void checkAuth();
+    void fetchAdmissions();
+  }, [checkAuth, fetchAdmissions]);
 
   const handleStatusChange = async (
     admissionId: string,

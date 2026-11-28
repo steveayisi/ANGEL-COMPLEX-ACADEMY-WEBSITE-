@@ -91,16 +91,11 @@ const Careers = () => {
 
       // Upload resume to Supabase Storage if provided
       if (formData.resume) {
-        console.log("Starting file upload:", formData.resume.name);
         const fileExt = formData.resume.name.split(".").pop();
-        const fileName = `${Date.now()}_${formData.fullName.replace(
-          /\s+/g,
-          "_"
-        )}.${fileExt}`;
+        const fileName = `${crypto.randomUUID()}.${fileExt}`;
         const filePath = `resumes/${fileName}`;
 
-        console.log("Uploading to path:", filePath);
-        const { data: uploadData, error: uploadError } = await supabase.storage
+        const { error: uploadError } = await supabase.storage
           .from("applications")
           .upload(filePath, formData.resume);
 
@@ -109,8 +104,6 @@ const Careers = () => {
           alert(`Failed to upload resume: ${uploadError.message}`);
           throw new Error(`Failed to upload resume: ${uploadError.message}`);
         }
-
-        console.log("Upload successful:", uploadData);
 
         // Store the private object path; public URLs must not be generated.
         resumeUrl = filePath;
@@ -126,11 +119,9 @@ const Careers = () => {
         status: "pending" as const,
       };
 
-      console.log("Submitting application:", applicationData);
       const result = await DatabaseService.submitJobApplication(
         applicationData
       );
-      console.log("Submission result:", result);
 
       if (result.success) {
         setSubmitStatus("success");

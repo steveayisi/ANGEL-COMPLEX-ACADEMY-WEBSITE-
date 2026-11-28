@@ -113,26 +113,6 @@ export interface ContactMessage {
   created_at?: string;
 }
 
-export interface Staff {
-  id?: string;
-  name: string;
-  title: string;
-  education: string;
-  experience: string;
-  specialization: string;
-  bio?: string;
-  achievements?: string[];
-  email?: string;
-  phone?: string;
-  image_url?: string;
-  is_key_staff: boolean;
-  is_proprietress: boolean;
-  display_order: number;
-  is_active: boolean;
-  created_at?: string;
-  updated_at?: string;
-}
-
 export class DatabaseService {
   // ===== ADMISSION FUNCTIONS =====
 

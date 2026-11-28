@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { DatabaseService, type AdmissionRecord } from '../lib/database';
 import { 
   Users, 
@@ -25,6 +25,8 @@ const AdmissionsAdmin = () => {
     pending: number;
     accepted: number;
     under_review: number;
+    rejected: number;
+    by_level: Record<string, number>;
   } | null>(null);
 
   // Load admissions data
@@ -53,7 +55,7 @@ const AdmissionsAdmin = () => {
   const loadStats = async () => {
     const result = await DatabaseService.getAdmissionStats();
     if (result.success) {
-      setStats(result.data);
+      setStats(result.data ?? null);
     }
   };
 

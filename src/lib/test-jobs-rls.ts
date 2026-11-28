@@ -1,5 +1,5 @@
 // Quick test to check Supabase connection and RLS
-import { supabase } from "./supabaseClient";
+import { supabase } from "../supabaseClient";
 
 export async function testJobsAccess() {
   console.log("Testing jobs table access...");

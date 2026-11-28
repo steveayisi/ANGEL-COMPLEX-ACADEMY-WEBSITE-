@@ -122,6 +122,23 @@ export default function AdminUpdates() {
       return;
     }
 
+    const allowedTypes = new Set([
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "video/mp4",
+      "video/webm",
+    ]);
+    const invalidFile = files.find(
+      (file) => !allowedTypes.has(file.type) || file.size > 50 * 1024 * 1024,
+    );
+    if (invalidFile) {
+      alert(
+        `${invalidFile.name} must be a JPEG, PNG, WebP, MP4, or WebM file no larger than 50 MB.`,
+      );
+      return;
+    }
+
     try {
       setUploadingMedia(true);
 
@@ -129,12 +146,12 @@ export default function AdminUpdates() {
       const uploadedVideos: string[] = [];
 
       for (const file of files) {
-        const fileExt = file.name.split(".").pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
+        const fileExt = file.name.split(".").pop() || "bin";
+        const fileName = `${crypto.randomUUID()}.${fileExt}`;
         const filePath = `updates/${fileName}`;
 
         const { error: uploadError } = await supabase.storage
-          .from("applications")
+          .from("news-media")
           .upload(filePath, file);
 
         if (uploadError) {
@@ -145,7 +162,7 @@ export default function AdminUpdates() {
 
         const {
           data: { publicUrl },
-        } = supabase.storage.from("applications").getPublicUrl(filePath);
+        } = supabase.storage.from("news-media").getPublicUrl(filePath);
 
         if (file.type.startsWith("video/")) {
           uploadedVideos.push(publicUrl);
@@ -631,7 +648,7 @@ export default function AdminUpdates() {
                 <input
                   type="file"
                   multiple
-                  accept="image/*,video/*"
+                  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
                   id="news-media"
                   onChange={(e) =>
                     e.target.files && handleMediaUpload(e.target.files)

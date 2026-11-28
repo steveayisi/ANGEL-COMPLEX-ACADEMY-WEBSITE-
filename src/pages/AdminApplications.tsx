@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   LogOut,
@@ -8,9 +8,15 @@ import {
 import { DatabaseService, type JobApplication } from "../lib/database";
 import { supabase } from "../supabaseClient";
 
+type JobApplicationRow = JobApplication & {
+  id: string;
+  created_at: string;
+  jobs?: { title: string } | null;
+};
+
 const AdminApplications = () => {
   const navigate = useNavigate();
-  const [applications, setApplications] = useState<JobApplication[]>([]);
+  const [applications, setApplications] = useState<JobApplicationRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [adminEmail, setAdminEmail] = useState("");
   const [adminName, setAdminName] = useState("");
@@ -22,12 +28,7 @@ const AdminApplications = () => {
     "success"
   );
 
-  useEffect(() => {
-    checkAuth();
-    fetchApplications();
-  }, [filterStatus]);
-
-  const checkAuth = async () => {
+  const checkAuth = useCallback(async () => {
     try {
       const {
         data: { user },
@@ -43,9 +44,9 @@ const AdminApplications = () => {
     } catch {
       navigate("/admin/login");
     }
-  };
+  }, [navigate]);
 
-  const fetchApplications = async () => {
+  const fetchApplications = useCallback(async () => {
     setLoading(true);
     try {
       let result;
@@ -61,13 +62,18 @@ const AdminApplications = () => {
         setMessage("Failed to fetch applications");
         setMessageType("error");
       }
-    } catch {
+    } catch (error) {
       console.error("Error fetching applications:", error);
       setMessage("Error fetching applications");
       setMessageType("error");
     }
     setLoading(false);
-  };
+  }, [filterStatus]);
+
+  useEffect(() => {
+    void checkAuth();
+    void fetchApplications();
+  }, [checkAuth, fetchApplications]);
 
   const handleStatusChange = async (
     applicationId: string,
@@ -119,14 +125,25 @@ const AdminApplications = () => {
   };
 
   const openResume = async (resumePath: string) => {
-    if (resumePath.startsWith("http://") || resumePath.startsWith("https://")) {
-      window.open(resumePath, "_blank", "noopener,noreferrer");
-      return;
+    let objectPath = resumePath;
+    if (/^https?:\/\//i.test(resumePath)) {
+      const url = new URL(resumePath);
+      const legacyPrefix = "/storage/v1/object/public/applications/";
+      const legacyPathIndex = url.pathname.indexOf(legacyPrefix);
+
+      if (legacyPathIndex === -1) {
+        window.open(resumePath, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      objectPath = decodeURIComponent(
+        url.pathname.slice(legacyPathIndex + legacyPrefix.length),
+      );
     }
 
     const { data, error } = await supabase.storage
       .from("applications")
-      .createSignedUrl(resumePath, 300);
+      .createSignedUrl(objectPath, 300);
 
     if (error || !data?.signedUrl) {
       setMessage("Could not open resume");
@@ -347,7 +364,7 @@ const AdminApplications = () => {
                             app.resume_url !== "No resume uploaded" && (
                               <button
                                 type="button"
-                                onClick={() => openResume(app.resume_url)}
+                                onClick={() => openResume(app.resume_url!)}
                                 className="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1"
                               >
                                 <Download size={16} />

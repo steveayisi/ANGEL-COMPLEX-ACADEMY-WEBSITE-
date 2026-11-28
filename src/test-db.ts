@@ -1,4 +1,4 @@
-import { DatabaseService } from "../lib/database";
+import { DatabaseService } from "./lib/database";
 
 // Test the database connection
 async function testDatabase() {
