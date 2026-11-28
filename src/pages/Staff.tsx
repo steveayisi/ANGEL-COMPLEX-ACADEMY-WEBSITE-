@@ -11,6 +11,36 @@ import {
 import angelspic from "../assets/angelspic.jpg";
 import { DatabaseService, type Staff as StaffMember } from "../lib/database";
 
+const arrangeKeyStaff = (staff: StaffMember[]) => {
+  const arranged = [...staff];
+  const isSupervisor = (member: StaffMember) =>
+    member.title.toLowerCase().includes("supervisor");
+  const supervisorIndex = arranged.findIndex(isSupervisor);
+  const princeIndex = arranged.findIndex((member) =>
+    member.name.toLowerCase().includes("prince"),
+  );
+
+  if (supervisorIndex !== -1 && princeIndex !== -1 && supervisorIndex !== princeIndex) {
+    const [prince] = arranged.splice(princeIndex, 1);
+    if (prince) {
+      const currentSupervisorIndex = arranged.findIndex(isSupervisor);
+      arranged.splice(currentSupervisorIndex + 1, 0, prince);
+    }
+  }
+
+  const computingTeacherIndex = arranged.findIndex((member) =>
+    `${member.title} ${member.specialization || ""}`
+      .toLowerCase()
+      .includes("computing"),
+  );
+  if (computingTeacherIndex !== -1) {
+    const [computingTeacher] = arranged.splice(computingTeacherIndex, 1);
+    if (computingTeacher) arranged.push(computingTeacher);
+  }
+
+  return arranged;
+};
+
 const Staff = () => {
   const [proprietress, setProprietress] = useState<StaffMember | null>(null);
   const [keyStaff, setKeyStaff] = useState<StaffMember[]>([]);
@@ -28,7 +58,7 @@ const Staff = () => {
         setProprietress(propRes.data || null);
       }
       if (keyRes.success && keyRes.data) {
-        setKeyStaff(keyRes.data);
+        setKeyStaff(arrangeKeyStaff(keyRes.data));
       }
       setLoading(false);
     };
