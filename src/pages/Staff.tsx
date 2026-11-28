@@ -12,21 +12,24 @@ import angelspic from "../assets/angelspic.jpg";
 import { DatabaseService, type Staff as StaffMember } from "../lib/database";
 
 const arrangeKeyStaff = (staff: StaffMember[]) => {
-  const arranged = [...staff];
-  const isSupervisor = (member: StaffMember) =>
-    member.title.toLowerCase().includes("supervisor");
-  const supervisorIndex = arranged.findIndex(isSupervisor);
-  const princeIndex = arranged.findIndex((member) =>
-    member.name.toLowerCase().includes("prince"),
-  );
+  const preferredOrder = ["elvis", "prince", "maxwell"];
+  const arranged = staff
+    .filter((member) => !member.name.toLowerCase().includes("meshack"))
+    .map((member, index) => ({ member, index }))
+    .sort((a, b) => {
+      const aOrder = preferredOrder.findIndex((name) =>
+        a.member.name.toLowerCase().includes(name),
+      );
+      const bOrder = preferredOrder.findIndex((name) =>
+        b.member.name.toLowerCase().includes(name),
+      );
 
-  if (supervisorIndex !== -1 && princeIndex !== -1 && supervisorIndex !== princeIndex) {
-    const [prince] = arranged.splice(princeIndex, 1);
-    if (prince) {
-      const currentSupervisorIndex = arranged.findIndex(isSupervisor);
-      arranged.splice(currentSupervisorIndex + 1, 0, prince);
-    }
-  }
+      if (aOrder === -1 && bOrder === -1) return a.index - b.index;
+      if (aOrder === -1) return 1;
+      if (bOrder === -1) return -1;
+      return aOrder - bOrder;
+    })
+    .map(({ member }) => member);
 
   const computingTeacherIndex = arranged.findIndex((member) =>
     `${member.title} ${member.specialization || ""}`
