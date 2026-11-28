@@ -185,7 +185,7 @@ export class DatabaseService {
 
   // Get admissions by status
   static async getAdmissionsByStatus(
-    status: "pending" | "under_review" | "accepted" | "rejected"
+    status: "pending" | "under_review" | "accepted" | "rejected",
   ) {
     try {
       const { data, error } = await supabase
@@ -212,7 +212,7 @@ export class DatabaseService {
   // Update admission status (for admin use)
   static async updateAdmissionStatus(
     id: string,
-    status: "pending" | "under_review" | "accepted" | "rejected"
+    status: "pending" | "under_review" | "accepted" | "rejected",
   ) {
     try {
       const { data, error } = await supabase
@@ -244,7 +244,7 @@ export class DatabaseService {
         .from("admissions")
         .select("*")
         .or(
-          `parent_email.ilike.%${searchTerm}%,child_name.ilike.%${searchTerm}%,parent_name.ilike.%${searchTerm}%`
+          `parent_email.ilike.%${searchTerm}%,child_name.ilike.%${searchTerm}%,parent_name.ilike.%${searchTerm}%`,
         )
         .order("created_at", { ascending: false });
 
@@ -289,16 +289,16 @@ export class DatabaseService {
       const stats = {
         total: typedData.length,
         pending: typedData.filter(
-          (item) => item.application_status === "pending"
+          (item) => item.application_status === "pending",
         ).length,
         under_review: typedData.filter(
-          (item) => item.application_status === "under_review"
+          (item) => item.application_status === "under_review",
         ).length,
         accepted: typedData.filter(
-          (item) => item.application_status === "accepted"
+          (item) => item.application_status === "accepted",
         ).length,
         rejected: typedData.filter(
-          (item) => item.application_status === "rejected"
+          (item) => item.application_status === "rejected",
         ).length,
         by_level: typedData.reduce((acc: Record<string, number>, item) => {
           acc[item.desired_level] = (acc[item.desired_level] || 0) + 1;
@@ -515,7 +515,7 @@ export class DatabaseService {
         .from("job_applications")
         .select(
           `*,
-           jobs:job_id (title, department)`
+           jobs:job_id (title, department)`,
         )
         .order("created_at", { ascending: false });
 
@@ -536,14 +536,14 @@ export class DatabaseService {
 
   // Get job applications by status
   static async getJobApplicationsByStatus(
-    status: "pending" | "reviewed" | "rejected"
+    status: "pending" | "reviewed" | "rejected",
   ) {
     try {
       const { data, error } = await supabase
         .from("job_applications")
         .select(
           `*,
-           jobs:job_id (title, department)`
+           jobs:job_id (title, department)`,
         )
         .eq("status", status)
         .order("created_at", { ascending: false });
@@ -566,7 +566,7 @@ export class DatabaseService {
   // Update job application status
   static async updateJobApplicationStatus(
     applicationId: string,
-    status: "pending" | "reviewed" | "rejected"
+    status: "pending" | "reviewed" | "rejected",
   ) {
     try {
       const { data, error } = await supabase
@@ -792,7 +792,7 @@ export class DatabaseService {
   // Update announcement
   static async updateAnnouncement(
     id: string,
-    announcementData: Partial<Announcement>
+    announcementData: Partial<Announcement>,
   ) {
     try {
       const { data, error } = await supabase
@@ -889,7 +889,9 @@ export class DatabaseService {
 
   // ===== STAFF FUNCTIONS =====
 
-  static async createStaff(staff: Omit<Staff, "id" | "created_at" | "updated_at">) {
+  static async createStaff(
+    staff: Omit<Staff, "id" | "created_at" | "updated_at">,
+  ) {
     try {
       const { data, error } = await supabase
         .from("staff")
@@ -1079,7 +1081,7 @@ export class DatabaseService {
 
   // Submit a contact message
   static async submitContactMessage(
-    data: Omit<ContactMessage, "id" | "status" | "created_at">
+    data: Omit<ContactMessage, "id" | "status" | "created_at">,
   ) {
     try {
       const { data: result, error } = await supabase
@@ -1129,7 +1131,7 @@ export class DatabaseService {
   // Update contact message status
   static async updateContactMessageStatus(
     id: string,
-    status: "unread" | "read" | "responded"
+    status: "unread" | "read" | "responded",
   ) {
     try {
       const { data, error } = await supabase
@@ -1158,7 +1160,7 @@ export class DatabaseService {
 
   // Create new staff member
   static async createStaff(
-    staff: Omit<Staff, "id" | "created_at" | "updated_at">
+    staff: Omit<Staff, "id" | "created_at" | "updated_at">,
   ) {
     try {
       const { data, error } = await supabase

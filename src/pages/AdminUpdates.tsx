@@ -3,6 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import { DatabaseService, NewsUpdate } from "../lib/database";
 import {
+  UpdateMedia,
+  parseNewsMedia,
+  serializeNewsMedia,
+} from "../lib/newsMedia";
+import {
   Newspaper,
   Plus,
   Edit,
@@ -12,6 +17,10 @@ import {
   Star,
   User,
   Mail,
+  Calendar,
+  X,
+  Image as ImageIcon,
+  Video,
 } from "lucide-react";
 
 export default function AdminUpdates() {
@@ -30,8 +39,8 @@ export default function AdminUpdates() {
   const [editingUpdate, setEditingUpdate] = useState<NewsUpdate | null>(null);
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const [imagePreview, setImagePreview] = useState<string>("");
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [media, setMedia] = useState<UpdateMedia>({ images: [], videos: [] });
   const [formData, setFormData] = useState<Partial<NewsUpdate>>({
     title: "",
     date: new Date().toISOString().split("T")[0],
@@ -44,6 +53,36 @@ export default function AdminUpdates() {
     is_published: false,
   });
 
+  const fallbackPreviewImage =
+    "https://images.pexels.com/photos/5212338/pexels-photo-5212338.jpeg?auto=compress&cs=tinysrgb&w=800";
+
+  const syncMediaToForm = useCallback((nextMedia: UpdateMedia) => {
+    setMedia(nextMedia);
+    setFormData((prev) => ({
+      ...prev,
+      image_url: serializeNewsMedia(nextMedia),
+    }));
+  }, []);
+
+  const getCategoryColor = (category?: string) => {
+    switch ((category || "").toLowerCase()) {
+      case "achievement":
+        return "bg-yellow-100 text-yellow-800";
+      case "academic":
+        return "bg-blue-100 text-blue-800";
+      case "sports":
+        return "bg-green-100 text-green-800";
+      case "events":
+        return "bg-purple-100 text-purple-800";
+      case "facilities":
+        return "bg-orange-100 text-orange-800";
+      case "resources":
+        return "bg-teal-100 text-teal-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
   const checkAuth = useCallback(async () => {
     const {
       data: { user },
@@ -52,7 +91,7 @@ export default function AdminUpdates() {
       navigate("/admin/login");
     } else {
       setAdminName(
-        user.user_metadata?.full_name || user.email?.split("@")[0] || "Admin"
+        user.user_metadata?.full_name || user.email?.split("@")[0] || "Admin",
       );
       setAdminEmail(user.email || "");
     }
@@ -77,42 +116,55 @@ export default function AdminUpdates() {
     navigate("/admin/login");
   };
 
-  const handleImageUpload = async (file: File) => {
+  const handleMediaUpload = async (fileList: FileList) => {
+    const files = Array.from(fileList);
+    if (files.length === 0) {
+      return;
+    }
+
     try {
-      // Show local preview immediately
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+      setUploadingMedia(true);
 
-      setUploadingImage(true);
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `updates/${fileName}`;
+      const uploadedImages: string[] = [];
+      const uploadedVideos: string[] = [];
 
-      const { error: uploadError } = await supabase.storage
-        .from("applications")
-        .upload(filePath, file);
+      for (const file of files) {
+        const fileExt = file.name.split(".").pop();
+        const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
+        const filePath = `updates/${fileName}`;
 
-      if (uploadError) {
-        console.error("Upload error:", uploadError);
-        alert(`Failed to upload image: ${uploadError.message}`);
-        setUploadingImage(false);
-        return;
+        const { error: uploadError } = await supabase.storage
+          .from("applications")
+          .upload(filePath, file);
+
+        if (uploadError) {
+          throw new Error(
+            `Failed to upload ${file.name}: ${uploadError.message}`,
+          );
+        }
+
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from("applications").getPublicUrl(filePath);
+
+        if (file.type.startsWith("video/")) {
+          uploadedVideos.push(publicUrl);
+        } else {
+          uploadedImages.push(publicUrl);
+        }
       }
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("applications").getPublicUrl(filePath);
+      syncMediaToForm({
+        images: [...media.images, ...uploadedImages],
+        videos: [...media.videos, ...uploadedVideos],
+      });
 
-      setFormData({ ...formData, image_url: publicUrl });
-      setUploadingImage(false);
-      alert("Image uploaded successfully!");
+      alert(`${files.length} file(s) uploaded successfully!`);
     } catch (error) {
-      console.error("Error uploading image:", error);
-      alert("Failed to upload image: " + (error as Error).message);
-      setUploadingImage(false);
+      console.error("Error uploading media:", error);
+      alert("Failed to upload media: " + (error as Error).message);
+    } finally {
+      setUploadingMedia(false);
     }
   };
 
@@ -122,7 +174,7 @@ export default function AdminUpdates() {
     if (editingUpdate) {
       const result = await DatabaseService.updateNewsUpdate(
         editingUpdate.id!,
-        formData
+        formData,
       );
       if (result.success) {
         alert("Update edited successfully!");
@@ -149,8 +201,18 @@ export default function AdminUpdates() {
   const handleEdit = (update: NewsUpdate) => {
     setEditingUpdate(update);
     setFormData(update);
-    setImagePreview(update.image_url || "");
+    setMedia(parseNewsMedia(update.image_url));
     setShowForm(true);
+  };
+
+  const removeMediaItem = (type: "images" | "videos", index: number) => {
+    const nextMedia: UpdateMedia = {
+      images: [...media.images],
+      videos: [...media.videos],
+    };
+
+    nextMedia[type].splice(index, 1);
+    syncMediaToForm(nextMedia);
   };
 
   const handleDelete = async (id: string) => {
@@ -162,6 +224,25 @@ export default function AdminUpdates() {
       } else {
         alert("Failed to delete update: " + result.error);
       }
+    }
+  };
+
+  const handleTogglePublish = async (update: NewsUpdate) => {
+    if (!update.id) {
+      return;
+    }
+
+    const result = await DatabaseService.updateNewsUpdate(update.id, {
+      is_published: !update.is_published,
+    });
+
+    if (result.success) {
+      alert(
+        `Update ${update.is_published ? "unpublished" : "published"} successfully!`,
+      );
+      fetchUpdates();
+    } else {
+      alert("Failed to update publish status: " + result.error);
     }
   };
 
@@ -177,7 +258,7 @@ export default function AdminUpdates() {
       is_featured: false,
       is_published: false,
     });
-    setImagePreview("");
+    setMedia({ images: [], videos: [] });
   };
 
   return (
@@ -363,6 +444,22 @@ export default function AdminUpdates() {
                         </td>
                         <td className="px-6 py-4 text-sm space-x-2">
                           <button
+                            onClick={() => handleTogglePublish(update)}
+                            className={
+                              update.is_published
+                                ? "text-gray-600 hover:text-gray-800"
+                                : "text-green-600 hover:text-green-800"
+                            }
+                            aria-label={`${update.is_published ? "Unpublish" : "Publish"} ${update.title}`}
+                            title={update.is_published ? "Unpublish update" : "Publish update"}
+                          >
+                            {update.is_published ? (
+                              <EyeOff className="h-5 w-5" />
+                            ) : (
+                              <Eye className="h-5 w-5" />
+                            )}
+                          </button>
+                          <button
                             onClick={() => handleEdit(update)}
                             className="text-blue-600 hover:text-blue-800"
                             aria-label={`Edit ${update.title}`}
@@ -523,39 +620,98 @@ export default function AdminUpdates() {
               <div>
                 <label
                   className="block text-sm font-medium text-gray-700 mb-2"
-                  htmlFor="news-image"
+                  htmlFor="news-media"
                 >
-                  Image
+                  Update Media
                 </label>
                 <input
                   type="file"
-                  accept="image/*"
-                  id="news-image"
+                  multiple
+                  accept="image/*,video/*"
+                  id="news-media"
                   onChange={(e) =>
-                    e.target.files?.[0] && handleImageUpload(e.target.files[0])
+                    e.target.files && handleMediaUpload(e.target.files)
                   }
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
-                {uploadingImage && (
+                <p className="text-xs text-gray-500 mt-2">
+                  Upload 2 or more images and videos (MP4/WebM/MOV supported).
+                </p>
+                {uploadingMedia && (
                   <div className="mt-2 flex items-center text-blue-600">
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
-                    <p className="text-sm">Uploading image...</p>
+                    <p className="text-sm">Uploading media...</p>
                   </div>
                 )}
-                {(imagePreview || formData.image_url) && (
-                  <div className="mt-4">
-                    <p className="text-sm text-gray-600 mb-2">Image Preview:</p>
-                    <img
-                      src={imagePreview || formData.image_url}
-                      alt="Preview"
-                      className="h-48 w-auto object-cover rounded-lg border-2 border-gray-300"
-                    />
-                    {formData.image_url && (
-                      <p className="text-xs text-green-600 mt-2">
-                        ✓ Image uploaded to server
-                      </p>
+                {(media.images.length > 0 || media.videos.length > 0) && (
+                  <div className="mt-4 space-y-4">
+                    {media.images.length > 0 && (
+                      <div>
+                        <p className="text-sm font-medium text-gray-700 mb-2 inline-flex items-center gap-2">
+                          <ImageIcon className="h-4 w-4" />
+                          Images ({media.images.length})
+                        </p>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                          {media.images.map((url, index) => (
+                            <div
+                              key={`${url}-${index}`}
+                              className="relative rounded-lg overflow-hidden border border-gray-200"
+                            >
+                              <img
+                                src={url}
+                                alt={`Uploaded image ${index + 1}`}
+                                className="h-24 w-full object-cover"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => removeMediaItem("images", index)}
+                                className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-1 hover:bg-black/80"
+                                aria-label={`Remove image ${index + 1}`}
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {media.videos.length > 0 && (
+                      <div>
+                        <p className="text-sm font-medium text-gray-700 mb-2 inline-flex items-center gap-2">
+                          <Video className="h-4 w-4" />
+                          Videos ({media.videos.length})
+                        </p>
+                        <div className="space-y-3">
+                          {media.videos.map((url, index) => (
+                            <div
+                              key={`${url}-${index}`}
+                              className="relative rounded-lg border border-gray-200 p-2"
+                            >
+                              <video
+                                src={url}
+                                controls
+                                className="w-full max-h-56 rounded-md bg-black"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => removeMediaItem("videos", index)}
+                                className="absolute top-3 right-3 bg-black/60 text-white rounded-full p-1 hover:bg-black/80"
+                                aria-label={`Remove video ${index + 1}`}
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
+                )}
+                {formData.image_url && !uploadingMedia && (
+                  <p className="text-xs text-green-600 mt-2">
+                    ✓ Media uploaded to server
+                  </p>
                 )}
               </div>
 
@@ -590,6 +746,125 @@ export default function AdminUpdates() {
                   <span className="text-sm text-gray-700">Publish Now</span>
                 </label>
               </div>
+
+              <section className="rounded-2xl border border-gray-200 bg-gradient-to-br from-gray-50 to-white p-4 md:p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Eye className="h-5 w-5 text-blue-600" />
+                    Live Preview
+                  </h3>
+                  <span className="text-xs text-gray-500">
+                    Reflects your current form inputs
+                  </span>
+                </div>
+
+                <article className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
+                  <div className="relative">
+                    {formData.is_featured && (
+                      <span className="absolute top-3 left-3 z-10 inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-yellow-400 text-yellow-900 shadow-sm">
+                        <Star className="h-3.5 w-3.5" fill="currentColor" />
+                        Featured
+                      </span>
+                    )}
+                    <img
+                      src={media.images[0] || fallbackPreviewImage}
+                      alt={formData.title || "Update preview"}
+                      className="w-full h-56 md:h-64 object-cover"
+                    />
+                  </div>
+
+                  <div className="p-5 md:p-6">
+                    <div className="flex flex-wrap items-center gap-2 mb-4">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(
+                          formData.category,
+                        )}`}
+                      >
+                        {formData.category || "Category"}
+                      </span>
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium ${
+                          formData.is_published
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-gray-100 text-gray-700"
+                        }`}
+                      >
+                        {formData.is_published ? "Published" : "Draft"}
+                      </span>
+                    </div>
+
+                    <h4 className="text-2xl font-bold text-gray-900 leading-tight mb-3">
+                      {formData.title?.trim() ||
+                        "Your update title will appear here"}
+                    </h4>
+
+                    <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-4">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="h-4 w-4" />
+                        {formData.date
+                          ? new Date(formData.date).toLocaleDateString()
+                          : "Select a date"}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <User className="h-4 w-4" />
+                        {formData.author?.trim() || "Author name"}
+                      </span>
+                    </div>
+
+                    <p className="text-gray-700 text-base leading-relaxed mb-4">
+                      {formData.excerpt?.trim() ||
+                        "A short excerpt helps readers quickly understand your update before opening the full story."}
+                    </p>
+
+                    <div className="pt-4 border-t border-gray-100">
+                      <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">
+                        {(
+                          formData.content?.trim() ||
+                          "Your full update content preview appears here as you type."
+                        ).slice(0, 280)}
+                        {(formData.content?.trim()?.length || 0) > 280
+                          ? "..."
+                          : ""}
+                      </p>
+
+                      {(media.images.length > 1 || media.videos.length > 0) && (
+                        <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
+                          {media.images.length > 1 && (
+                            <div>
+                              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
+                                More Photos
+                              </p>
+                              <div className="grid grid-cols-3 gap-2">
+                                {media.images.slice(1, 4).map((url, index) => (
+                                  <img
+                                    key={`${url}-${index}`}
+                                    src={url}
+                                    alt={`Preview gallery ${index + 2}`}
+                                    className="h-16 w-full object-cover rounded-md"
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {media.videos.length > 0 && (
+                            <div>
+                              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
+                                Video
+                              </p>
+                              <video
+                                src={media.videos[0]}
+                                controls
+                                className="w-full max-h-56 rounded-md bg-black"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </section>
 
               <div className="flex space-x-4">
                 <button

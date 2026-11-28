@@ -21,7 +21,7 @@ const AdminJobs = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error">(
-    "success"
+    "success",
   );
   const [adminEmail, setAdminEmail] = useState("");
   const [adminName, setAdminName] = useState("");
@@ -58,7 +58,7 @@ const AdminJobs = () => {
       }
       setAdminEmail(user.email || "");
       setAdminName(
-        user.user_metadata?.full_name || user.email?.split("@")[0] || "Admin"
+        user.user_metadata?.full_name || user.email?.split("@")[0] || "Admin",
       );
     } catch (error) {
       navigate("/admin/login");
@@ -202,7 +202,7 @@ const AdminJobs = () => {
   const handleToggleStatus = async (job: JobOpening) => {
     const result = await DatabaseService.toggleJobStatus(
       job.id || "",
-      !job.is_active
+      !job.is_active,
     );
     if (result.success) {
       fetchJobs();
