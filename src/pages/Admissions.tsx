@@ -977,8 +977,8 @@ const Admissions = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-lg">Address</h3>
-                    <p className="text-gray-600">123 Education Street</p>
-                    <p className="text-gray-600">Accra, Ghana</p>
+                    <p className="text-gray-600">Sowutuom Chopbar, Accra</p>
+                    <p className="text-gray-600">Greater Accra Region, Ghana</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">

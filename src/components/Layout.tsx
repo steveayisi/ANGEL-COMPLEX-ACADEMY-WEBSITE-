@@ -176,17 +176,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">
                   <Phone className="h-4 w-4 text-blue-400" />
-                  <span className="text-gray-400">+233 24 469 0571</span>
+                  <span className="text-gray-400">+233 20 500 1335</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Mail className="h-4 w-4 text-blue-400" />
                   <span className="text-gray-400">
-                    info@angelscomplexacademy.edu.gh
+                    angelsacademyghana@gmail.com
                   </span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <MapPin className="h-4 w-4 text-blue-400" />
-                  <span className="text-gray-400">Accra, Ghana</span>
+                  <span className="text-gray-400">
+                    Sowutuom Chopbar, Accra, Greater Accra Region, Ghana
+                  </span>
                 </div>
               </div>
             </div>
