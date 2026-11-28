@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Bell, Calendar, Clock, Image as ImageIcon, User, Video, X } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bell,
+  Calendar,
+  Clock,
+  Image as ImageIcon,
+  User,
+  Video,
+  X,
+} from "lucide-react";
 import { Announcement, DatabaseService, NewsUpdate } from "../lib/database";
 import { parseNewsMedia, UpdateMedia } from "../lib/newsMedia";
 
@@ -64,10 +74,26 @@ const Updates = () => {
   const regularNews = featuredNews
     ? newsWithMedia.filter((item) => item.id !== featuredNews.id)
     : newsWithMedia;
+  const allNews = featuredWithMedia
+    ? [featuredWithMedia, ...regularNews]
+    : newsWithMedia;
 
   const openNews = (news: NewsWithMedia) => {
     setSelectedNews(news);
     setSelectedMediaIndex(0);
+  };
+
+  const selectedNewsIndex = selectedNews
+    ? allNews.findIndex((news) =>
+        selectedNews.id && news.id
+          ? news.id === selectedNews.id
+          : news.title === selectedNews.title && news.date === selectedNews.date,
+      )
+    : -1;
+
+  const navigateNews = (direction: -1 | 1) => {
+    const nextNews = allNews[selectedNewsIndex + direction];
+    if (nextNews) openNews(nextNews);
   };
 
   const getCategoryColor = (category: string) => {
@@ -163,7 +189,19 @@ const Updates = () => {
                   <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">Featured News</h2>
                   <p className="text-slate-600">Highlighted update from the academy.</p>
                 </div>
-                <div className="bg-white rounded-2xl overflow-hidden shadow-lg border border-slate-100 grid grid-cols-1 lg:grid-cols-12">
+                <article
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Preview update: ${featuredWithMedia.title}`}
+                  onClick={() => openNews(featuredWithMedia)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      openNews(featuredWithMedia);
+                    }
+                  }}
+                  className="grid cursor-pointer grid-cols-1 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 lg:grid-cols-12"
+                >
                   <div className="lg:col-span-7">
                     <img src={featuredWithMedia.media.images[0] || fallbackImage} alt={featuredWithMedia.title} className="w-full h-72 lg:h-full object-cover" />
                   </div>
@@ -177,11 +215,11 @@ const Updates = () => {
                       <span className="flex items-center"><User className="h-4 w-4 mr-1" />{featuredWithMedia.author}</span>
                     </div>
                     <p className="text-slate-700 mb-7 text-lg leading-relaxed">{featuredWithMedia.excerpt}</p>
-                    <button onClick={() => openNews(featuredWithMedia)} className="inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-3 rounded-lg font-semibold hover:bg-slate-800">
+                    <span className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white">
                       Read Full Story <ArrowRight className="h-4 w-4" />
-                    </button>
+                    </span>
                   </div>
-                </div>
+                </article>
               </div>
             </section>
           )}
@@ -197,7 +235,20 @@ const Updates = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {regularNews.map((news) => (
-                    <article key={news.id || `${news.title}-${news.date}`} className="group bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-lg transition-shadow">
+                    <article
+                      key={news.id || `${news.title}-${news.date}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Preview update: ${news.title}`}
+                      onClick={() => openNews(news)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          openNews(news);
+                        }
+                      }}
+                      className="group cursor-pointer overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                    >
                       <div className="relative">
                         <img src={news.media.images[0] || fallbackImage} alt={news.title} className="w-full h-52 object-cover" />
                         <div className="absolute top-3 right-3 flex items-center gap-2">
@@ -222,9 +273,9 @@ const Updates = () => {
                         <p className="text-slate-600 mb-4 line-clamp-3">{news.excerpt}</p>
                         <div className="flex items-center justify-between">
                           <span className="flex items-center text-slate-500 text-sm"><User className="h-4 w-4 mr-1" />{news.author}</span>
-                          <button onClick={() => openNews(news)} className="text-blue-700 hover:text-blue-900 font-semibold text-sm flex items-center">
+                          <span className="flex items-center text-sm font-semibold text-blue-700">
                             Read More <ArrowRight className="h-4 w-4 ml-1" />
-                          </button>
+                          </span>
                         </div>
                       </div>
                     </article>
@@ -271,14 +322,39 @@ const Updates = () => {
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedNews(null)}
-                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                aria-label="Close news details"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex flex-shrink-0 items-center gap-1">
+                <span className="mr-1 hidden text-xs font-medium text-slate-500 sm:inline">
+                  {selectedNewsIndex + 1} of {allNews.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigateNews(-1)}
+                  disabled={selectedNewsIndex <= 0}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
+                  aria-label="Previous update"
+                  title="Previous update"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateNews(1)}
+                  disabled={selectedNewsIndex === allNews.length - 1}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
+                  aria-label="Next update"
+                  title="Next update"
+                >
+                  <ArrowRight className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedNews(null)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  aria-label="Close news details"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </header>
 
             <div className="overflow-y-auto">
