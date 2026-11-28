@@ -70,11 +70,15 @@ const Staff = () => {
   }, []);
 
   const renderAvatar = (image?: string, name?: string) => (
-    <div className="w-full h-full bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
-      {image ? (
-        <img src={image} alt={name || "Staff"} className="w-full h-full object-cover" />
-      ) : (
-        <Users className="h-12 w-12 text-gray-400" />
+    <div className="relative w-full h-full bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
+      <Users className="h-12 w-12 text-gray-400" />
+      {image && (
+        <img
+          src={image}
+          alt={name || "Staff"}
+          className="absolute inset-0 w-full h-full object-cover"
+          onError={(event) => event.currentTarget.remove()}
+        />
       )}
     </div>
   );
