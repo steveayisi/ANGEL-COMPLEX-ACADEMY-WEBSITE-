@@ -34,6 +34,23 @@ const Updates = () => {
     void fetchUpdates();
   }, []);
 
+  useEffect(() => {
+    if (!selectedNews) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedNews(null);
+    };
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [selectedNews]);
+
   const newsWithMedia = useMemo<NewsWithMedia[]>(
     () => newsUpdates.map((news) => ({ ...news, media: parseNewsMedia(news.image_url) })),
     [newsUpdates],
@@ -87,6 +104,7 @@ const Updates = () => {
         ...selectedNews.media.videos.map((url) => ({ type: "video" as const, url })),
       ]
     : [];
+  const activeMedia = mediaItems[selectedMediaIndex];
 
   return (
     <div className="bg-slate-50">
@@ -219,32 +237,115 @@ const Updates = () => {
       )}
 
       {selectedNews && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b px-6 py-4 flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">{selectedNews.title}</h2>
-              <button onClick={() => setSelectedNews(null)} className="text-gray-500 hover:text-gray-700" aria-label="Close news details">
-                <X className="h-6 w-6" />
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="selected-news-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setSelectedNews(null);
+          }}
+        >
+          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-white/10">
+            <header className="flex items-start justify-between gap-5 border-b border-slate-100 px-5 py-5 sm:px-8">
+              <div className="min-w-0">
+                <span
+                  className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${getCategoryColor(selectedNews.category)}`}
+                >
+                  {selectedNews.category}
+                </span>
+                <h2
+                  id="selected-news-title"
+                  className="mt-3 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl"
+                >
+                  {selectedNews.title}
+                </h2>
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-500">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-4 w-4" />
+                    {formatDate(selectedNews.date)}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <User className="h-4 w-4" />
+                    {selectedNews.author}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedNews(null)}
+                className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                aria-label="Close news details"
+              >
+                <X className="h-5 w-5" />
               </button>
-            </div>
-            <div className="p-6">
-              {mediaItems[selectedMediaIndex] && (
-                mediaItems[selectedMediaIndex].type === "video" ? (
-                  <video src={mediaItems[selectedMediaIndex].url} controls className="w-full h-64 md:h-80 object-cover rounded-lg bg-black mb-6" />
-                ) : (
-                  <img src={mediaItems[selectedMediaIndex].url} alt={selectedNews.title} className="w-full h-64 md:h-80 object-cover rounded-lg mb-6" />
-                )
+            </header>
+
+            <div className="overflow-y-auto">
+              {activeMedia ? (
+                <div className="flex min-h-64 items-center justify-center bg-slate-950 sm:min-h-96">
+                  {activeMedia.type === "video" ? (
+                    <video
+                      src={activeMedia.url}
+                      controls
+                      className="max-h-[60vh] w-full"
+                    />
+                  ) : (
+                    <img
+                      src={activeMedia.url}
+                      alt={selectedNews.title}
+                      className="max-h-[60vh] w-full object-contain"
+                    />
+                  )}
+                </div>
+              ) : (
+                <div className="flex min-h-64 flex-col items-center justify-center gap-3 bg-gradient-to-br from-slate-100 to-blue-50 text-slate-400">
+                  <ImageIcon className="h-10 w-10" />
+                  <span className="text-sm font-medium">No media attached</span>
+                </div>
               )}
+
               {mediaItems.length > 1 && (
-                <div className="flex gap-3 overflow-x-auto pb-4">
+                <div className="flex gap-3 overflow-x-auto border-b border-slate-100 px-5 py-4 sm:px-8">
                   {mediaItems.map((item, index) => (
-                    <button key={`${item.url}-${index}`} onClick={() => setSelectedMediaIndex(index)} className={`w-24 h-16 flex-shrink-0 rounded-lg overflow-hidden border-2 ${index === selectedMediaIndex ? "border-blue-600" : "border-transparent"}`}>
-                      {item.type === "video" ? <Video className="h-full w-full p-4 bg-slate-100" /> : <img src={item.url} alt="" className="w-full h-full object-cover" />}
+                    <button
+                      key={`${item.url}-${index}`}
+                      type="button"
+                      onClick={() => setSelectedMediaIndex(index)}
+                      className={`h-16 w-24 flex-shrink-0 overflow-hidden rounded-lg border-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                        index === selectedMediaIndex
+                          ? "border-blue-600"
+                          : "border-transparent opacity-70 hover:opacity-100"
+                      }`}
+                      aria-label={`Show ${item.type} ${index + 1}`}
+                      aria-pressed={index === selectedMediaIndex}
+                    >
+                      {item.type === "video" ? (
+                        <span className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-600">
+                          <Video className="h-6 w-6" />
+                        </span>
+                      ) : (
+                        <img
+                          src={item.url}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
+                      )}
                     </button>
                   ))}
                 </div>
               )}
-              <p className="text-lg text-gray-700 whitespace-pre-wrap leading-relaxed">{selectedNews.content}</p>
+
+              <div className="mx-auto max-w-3xl px-5 py-7 sm:px-8 sm:py-9">
+                {selectedNews.excerpt && (
+                  <p className="mb-5 text-lg font-medium leading-relaxed text-slate-600">
+                    {selectedNews.excerpt}
+                  </p>
+                )}
+                <p className="whitespace-pre-wrap text-base leading-8 text-slate-700">
+                  {selectedNews.content}
+                </p>
+              </div>
             </div>
           </div>
         </div>
