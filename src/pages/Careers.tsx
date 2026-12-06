@@ -21,6 +21,13 @@ import {
   SCHOOL_PHONE_LINK,
 } from "../lib/schoolContact";
 
+const resumeExtensions: Record<string, string> = {
+  "application/pdf": "pdf",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    "docx",
+};
+
 const Careers = () => {
   const [formData, setFormData] = useState({
     fullName: "",
@@ -99,7 +106,10 @@ const Careers = () => {
 
       // Upload resume to Supabase Storage if provided
       if (formData.resume) {
-        const fileExt = formData.resume.name.split(".").pop();
+        const fileExt = resumeExtensions[formData.resume.type];
+        if (!fileExt) {
+          throw new Error("Please upload a PDF or Word document.");
+        }
         const fileName = `${crypto.randomUUID()}.${fileExt}`;
         const filePath = `resumes/${fileName}`;
 
@@ -135,7 +145,6 @@ const Careers = () => {
         const position =
           openPositions.find((job) => job.id === formData.position)?.title ??
           "the selected position";
-        const reference = result.data?.id ?? "submitted online";
         setEmailDraft(
           createSchoolEmailDraft(
             `Career application: ${position}`,
@@ -143,7 +152,7 @@ const Careers = () => {
               "Hello Angels Complex Academy,",
               "",
               "I submitted a career application through the website.",
-              `Application reference: ${reference}`,
+              "Application reference: submitted online",
               `Name: ${formData.fullName}`,
               `Position: ${position}`,
               `Email: ${formData.email}`,
@@ -427,7 +436,7 @@ const Careers = () => {
                         onClick={() => {
                           setFormData((current) => ({
                             ...current,
-                            position: position.id ?? "other",
+                            position: position.id ?? "",
                           }));
                           document
                             .getElementById("application-form")
@@ -671,7 +680,6 @@ const Careers = () => {
                           {pos.title}
                         </option>
                       ))}
-                      <option value="other">Other Position</option>
                     </select>
                     {errors.position && (
                       <p className="text-red-500 text-sm mt-1">

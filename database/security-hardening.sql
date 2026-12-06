@@ -103,11 +103,29 @@ BEGIN
           table_name
         );
 
-        EXECUTE format(
-          'CREATE POLICY %I ON public.%I FOR INSERT TO anon, authenticated WITH CHECK (true)',
-          public_insert_policy_name,
-          table_name
-        );
+        IF table_name = 'job_applications' THEN
+          EXECUTE format(
+            'CREATE POLICY %I ON public.%I FOR INSERT TO anon, authenticated
+             WITH CHECK (
+               status = ''pending''
+               AND resume_url ~* ''^resumes/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](pdf|doc|docx)$''
+               AND EXISTS (
+                 SELECT 1
+                 FROM public.jobs AS job
+                 WHERE job.id = job_applications.job_id
+                   AND job.is_active IS TRUE
+               )
+             )',
+            public_insert_policy_name,
+            table_name
+          );
+        ELSE
+          EXECUTE format(
+            'CREATE POLICY %I ON public.%I FOR INSERT TO anon, authenticated WITH CHECK (true)',
+            public_insert_policy_name,
+            table_name
+          );
+        END IF;
       END IF;
 
       admin_policy_name := 'Admins manage ' || replace(table_name, '_', ' ');

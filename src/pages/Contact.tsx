@@ -39,7 +39,6 @@ const Contact = () => {
       const result = await DatabaseService.submitContactMessage(formData);
 
       if (result.success) {
-        const reference = result.data?.id ?? "submitted online";
         const messagePreview =
           formData.message.length > 500
             ? `${formData.message.slice(0, 500)}...`
@@ -51,7 +50,7 @@ const Contact = () => {
               "Hello Angels Complex Academy,",
               "",
               "I sent a message through the school website.",
-              `Message reference: ${reference}`,
+              "Message reference: submitted online",
               `Name: ${formData.name}`,
               `Email: ${formData.email}`,
               `Phone: ${formData.phone || "Not provided"}`,

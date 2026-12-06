@@ -33,8 +33,17 @@ WITH CHECK (true);
 
 CREATE POLICY "Allow public to submit job applications"
 ON job_applications
-FOR INSERT
-WITH CHECK (true);
+FOR INSERT TO anon, authenticated
+WITH CHECK (
+  status = 'pending'
+  AND resume_url ~* '^resumes/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.](pdf|doc|docx)$'
+  AND EXISTS (
+    SELECT 1
+    FROM public.jobs AS job
+    WHERE job.id = job_applications.job_id
+      AND job.is_active IS TRUE
+  )
+);
 
 -- Update job_applications RLS for jobs table
 DROP POLICY IF EXISTS "Allow public read access to active jobs" ON jobs;

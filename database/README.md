@@ -30,6 +30,8 @@ Run each file as a complete query and check that Supabase reports success:
 7. `database/staff.sql`.
 8. `database/security-hardening.sql` - administrator allowlist, restrictive
    policies, private resume storage, and the public `news-media` bucket.
+9. `database/job-applications-rls.sql` - public insert-only policy for job
+   applications, restricted to active adverts and uploaded resume paths.
 
 The hardening migration only applies table policies to tables that already
 exist, so run the table setup files first. It is designed to be safe to rerun.
@@ -40,7 +42,9 @@ only allowlisted administrators can upload to it.
 For an existing project, check **Table Editor** and run setup SQL only for
 tables that are missing. For example, if the hardening migration skipped
 `announcements`, run `database/announcements.sql` first, then rerun
-`database/security-hardening.sql`. Some table setup files create policies or
+`database/security-hardening.sql`. If the public Careers form returns an RLS
+error, run `database/job-applications-rls.sql` after the `jobs` and
+`job_applications` tables exist. Some table setup files create policies or
 triggers without dropping existing ones, so do not rerun every setup file on
 an existing database blindly.
 

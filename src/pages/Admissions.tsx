@@ -110,7 +110,6 @@ const Admissions = () => {
       const result = await DatabaseService.submitAdmission(admissionData);
 
       if (result.success) {
-        const reference = result.data?.id ?? "submitted online";
         setEmailDraft(
           createSchoolEmailDraft(
             `Admission application: ${formData.childName}`,
@@ -118,7 +117,7 @@ const Admissions = () => {
               "Hello Angels Complex Academy,",
               "",
               "I submitted an admission application through the website.",
-              `Application reference: ${reference}`,
+              "Application reference: submitted online",
               `Parent/Guardian: ${formData.parentName}`,
               `Parent email: ${formData.email}`,
               `Parent phone: ${formData.phone}`,

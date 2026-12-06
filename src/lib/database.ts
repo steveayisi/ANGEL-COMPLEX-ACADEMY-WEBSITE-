@@ -119,18 +119,14 @@ export class DatabaseService {
   // Submit a new admission application
   static async submitAdmission(data: AdmissionData) {
     try {
-      const { data: result, error } = await supabase
-        .from("admissions")
-        .insert([data])
-        .select()
-        .single();
+      const { error } = await supabase.from("admissions").insert([data]);
 
       if (error) {
         console.error("Database error:", error);
         throw new Error(`Failed to submit application: ${error.message}`);
       }
 
-      return { success: true, data: result };
+      return { success: true };
     } catch (error) {
       console.error("Submission error:", error);
       return {
@@ -468,17 +464,15 @@ export class DatabaseService {
   // Submit a job application
   static async submitJobApplication(applicationData: JobApplication) {
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("job_applications")
-        .insert([applicationData])
-        .select()
-        .single();
+        .insert([applicationData]);
 
       if (error) {
         throw new Error(`Failed to submit application: ${error.message}`);
       }
 
-      return { success: true, data };
+      return { success: true };
     } catch (error) {
       console.error("Submit application error:", error);
       return {
@@ -1065,17 +1059,15 @@ export class DatabaseService {
     data: Omit<ContactMessage, "id" | "status" | "created_at">,
   ) {
     try {
-      const { data: result, error } = await supabase
+      const { error } = await supabase
         .from("contact_messages")
-        .insert([{ ...data, status: "unread" }])
-        .select()
-        .single();
+        .insert([{ ...data, status: "unread" }]);
 
       if (error) {
         throw new Error(`Failed to submit contact message: ${error.message}`);
       }
 
-      return { success: true, data: result };
+      return { success: true };
     } catch (error) {
       console.error("Submit contact message error:", error);
       return {
