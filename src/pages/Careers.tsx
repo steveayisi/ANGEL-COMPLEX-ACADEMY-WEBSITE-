@@ -11,6 +11,8 @@ import {
   User,
   FileText,
   AlertCircle,
+  Copy,
+  X,
 } from "lucide-react";
 import { DatabaseService, type JobOpening } from "../lib/database";
 import { supabase } from "../supabaseClient";
@@ -43,7 +45,13 @@ const Careers = () => {
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "success" | "error"
   >("idle");
-  const [emailDraft, setEmailDraft] = useState<string | null>(null);
+  const [emailDraft, setEmailDraft] = useState<{
+    subject: string;
+    body: string;
+  } | null>(null);
+  const [showEmailDraft, setShowEmailDraft] = useState(false);
+  const [draftCopied, setDraftCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const [openPositions, setOpenPositions] = useState<JobOpening[]>([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
 
@@ -51,6 +59,28 @@ const Careers = () => {
   useEffect(() => {
     fetchJobs();
   }, []);
+
+  useEffect(() => {
+    if (submitStatus !== "success") return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (showEmailDraft) {
+          setShowEmailDraft(false);
+        } else {
+          setSubmitStatus("idle");
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [submitStatus, showEmailDraft]);
 
   const fetchJobs = async () => {
     setLoadingJobs(true);
@@ -90,6 +120,22 @@ const Careers = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  const copyEmailDraft = async () => {
+    if (!emailDraft) return;
+
+    const draftText = `To: ${SCHOOL_EMAIL}\nSubject: ${emailDraft.subject}\n\n${emailDraft.body}`;
+    try {
+      await navigator.clipboard.writeText(draftText);
+      setDraftCopied(true);
+      setCopyError(null);
+    } catch (error) {
+      console.error("Failed to copy email draft:", error);
+      setCopyError(
+        "Copying is unavailable in this browser. Please copy the recipient, subject, and message manually from the fields above.",
+      );
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -100,6 +146,9 @@ const Careers = () => {
     setIsSubmitting(true);
     setSubmitStatus("idle");
     setEmailDraft(null);
+    setShowEmailDraft(false);
+    setDraftCopied(false);
+    setCopyError(null);
 
     try {
       let resumeUrl = "";
@@ -145,37 +194,33 @@ const Careers = () => {
         const position =
           openPositions.find((job) => job.id === formData.position)?.title ??
           "the selected position";
+        const subject = `Career application: ${position}`;
+        const body = [
+          "Hello Angels Complex Academy,",
+          "",
+          "I submitted a career application through the website.",
+          "Application reference: submitted online",
+          `Name: ${formData.fullName}`,
+          `Position: ${position}`,
+          `Email: ${formData.email}`,
+          `Phone: ${formData.phone}`,
+          "",
+          "My application and uploaded CV are saved on the website. I will attach my CV to this email if needed.",
+        ].join("\n");
         setEmailDraft(
-          createSchoolEmailDraft(
-            `Career application: ${position}`,
-            [
-              "Hello Angels Complex Academy,",
-              "",
-              "I submitted a career application through the website.",
-              "Application reference: submitted online",
-              `Name: ${formData.fullName}`,
-              `Position: ${position}`,
-              `Email: ${formData.email}`,
-              `Phone: ${formData.phone}`,
-              "",
-              "My application and uploaded CV are saved on the website. I will attach my CV to this email if needed.",
-            ].join("\n"),
-          ),
+          { subject, body },
         );
         setSubmitStatus("success");
 
-        // Reset the fields while keeping the confirmation and email draft available.
-        setTimeout(() => {
-          setFormData({
-            fullName: "",
-            email: "",
-            phone: "",
-            position: "",
-            coverLetter: "",
-            resume: null,
-          });
-          setErrors({});
-        }, 3000);
+        setFormData({
+          fullName: "",
+          email: "",
+          phone: "",
+          position: "",
+          coverLetter: "",
+          resume: null,
+        });
+        setErrors({});
       } else {
         setSubmitStatus("error");
         console.error("Application submission error:", result.error);
@@ -520,38 +565,6 @@ const Careers = () => {
             </p>
           </div>
 
-          {/* Success Message */}
-          {submitStatus === "success" && (
-            <div className="mb-8 p-6 bg-green-50 border-2 border-green-300 rounded-lg">
-              <div className="flex items-center">
-                <CheckCircle className="h-6 w-6 text-green-600 mr-3" />
-                <p className="text-green-800 font-bold text-lg">
-                  Application Submitted Successfully!
-                </p>
-              </div>
-              <p className="text-green-700 mt-2">
-                Thank you for your interest in joining Angels Complex Academy.
-                Your application has been saved. To notify the school by email,
-                open the draft below and press Send.
-              </p>
-              {emailDraft && (
-                <div className="mt-4">
-                  <a
-                    className="inline-flex items-center rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800"
-                    href={emailDraft}
-                  >
-                    <Mail className="mr-2 h-5 w-5" />
-                    Open email draft
-                  </a>
-                  <p className="mt-2 text-sm text-green-800">
-                    Your CV is saved with the online application. Attach the
-                    original file to the email if you want to send it directly.
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-
           {submitStatus === "error" && (
             <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-md">
               <div className="flex items-center">
@@ -813,6 +826,164 @@ const Careers = () => {
           </div>
         </div>
       </section>
+      {submitStatus === "success" && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="application-success-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setSubmitStatus("idle");
+            }
+          }}
+        >
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <CheckCircle className="mt-1 h-7 w-7 shrink-0 text-green-600" />
+                <div>
+                  <h2
+                    id="application-success-title"
+                    className="text-xl font-bold text-slate-900"
+                  >
+                    Application submitted successfully
+                  </h2>
+                  <p className="mt-2 text-slate-600">
+                    Your application has been saved for the school to review.
+                    You do not need to send an email for it to be received.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSubmitStatus("idle")}
+                className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                aria-label="Close confirmation"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {emailDraft && (
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSubmitStatus("idle")}
+                  className="rounded-lg border border-slate-300 px-4 py-2.5 font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEmailDraft(true)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-800"
+                >
+                  <Mail className="h-5 w-5" />
+                  View email draft
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {showEmailDraft && emailDraft && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="career-email-draft-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowEmailDraft(false);
+            }
+          }}
+        >
+          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="career-email-draft-title"
+                  className="text-xl font-bold text-slate-900"
+                >
+                  Email draft
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  This is only a draft; it has not been sent. Your online
+                  application is already saved.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowEmailDraft(false)}
+                className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                aria-label="Close email draft"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <dl className="mt-6 space-y-3 text-sm">
+              <div>
+                <dt className="font-semibold text-slate-700">To</dt>
+                <dd className="break-all text-slate-900">{SCHOOL_EMAIL}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-slate-700">Subject</dt>
+                <dd className="text-slate-900">{emailDraft.subject}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-slate-700">Message</dt>
+                <dd>
+                  <textarea
+                    readOnly
+                    rows={9}
+                    value={emailDraft.body}
+                    className="mt-1 w-full resize-y rounded-lg border border-slate-300 bg-slate-50 p-3 text-slate-800"
+                    aria-label="Email draft message"
+                  />
+                </dd>
+              </div>
+            </dl>
+
+            {copyError && (
+              <p className="mt-3 text-sm text-red-700" role="alert">
+                {copyError}
+              </p>
+            )}
+            <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowEmailDraft(false);
+                  setDraftCopied(false);
+                  setCopyError(null);
+                }}
+                className="rounded-lg border border-slate-300 px-4 py-2.5 font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Back
+              </button>
+              <a
+                href={createSchoolEmailDraft(
+                  emailDraft.subject,
+                  emailDraft.body,
+                )}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-700 px-4 py-2.5 font-semibold text-blue-800 transition hover:bg-blue-50"
+              >
+                <Mail className="h-5 w-5" />
+                Open email app (optional)
+              </a>
+              <button
+                type="button"
+                onClick={copyEmailDraft}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 font-semibold text-white transition hover:bg-blue-800"
+              >
+                <Copy className="h-5 w-5" />
+                {draftCopied ? "Draft copied" : "Copy draft"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
