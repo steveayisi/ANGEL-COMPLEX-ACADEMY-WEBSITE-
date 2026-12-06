@@ -9,6 +9,8 @@ import {
   Star,
   Heart,
   Shield,
+  MapPin,
+  FileText,
 } from "lucide-react";
 
 // Import images
@@ -117,6 +119,36 @@ const Home = () => {
     { number: "30+", label: "Teachers" },
     { number: "30+", label: "Years Experience" },
     { number: "10+", label: "Clubs & Activities" },
+  ];
+
+  const enrollmentSteps = [
+    {
+      icon: BookOpen,
+      number: "01",
+      title: "Get to know our school",
+      description:
+        "Explore our story, learning approach, and the school community.",
+      link: "/about",
+      linkText: "Discover Angels Academy",
+    },
+    {
+      icon: FileText,
+      number: "02",
+      title: "Apply for admission",
+      description:
+        "Review the admissions information and start an application for your child.",
+      link: "/admissions",
+      linkText: "View admissions",
+    },
+    {
+      icon: MapPin,
+      number: "03",
+      title: "Talk with our team",
+      description:
+        "Have questions or want to arrange a visit? We would be happy to help.",
+      link: "/contact",
+      linkText: "Contact the school",
+    },
   ];
 
   return (
@@ -259,6 +291,53 @@ const Home = () => {
                 <h3 className="text-xl font-semibold mb-2">{level.title}</h3>
                 <p className="text-gray-600">{level.description}</p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Enrollment Journey */}
+      <section className="py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <p className="text-sm font-semibold uppercase tracking-wide text-blue-600 mb-3">
+              Start your journey
+            </p>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              Find the right next step for your family
+            </h2>
+            <p className="text-lg text-gray-600 max-w-3xl mx-auto">
+              Learn about our school, explore admissions, and connect with our
+              team whenever you are ready.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {enrollmentSteps.map((step) => (
+              <article
+                key={step.number}
+                className="flex flex-col rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div className="mb-5 flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
+                    <step.icon className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <span className="text-sm font-semibold tracking-wider text-blue-600">
+                    {step.number}
+                  </span>
+                </div>
+                <h3 className="mb-2 text-xl font-semibold text-gray-900">
+                  {step.title}
+                </h3>
+                <p className="mb-6 flex-1 text-gray-600">{step.description}</p>
+                <Link
+                  to={step.link}
+                  className="inline-flex items-center font-semibold text-blue-700 hover:text-blue-800"
+                >
+                  {step.linkText}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </article>
             ))}
           </div>
         </div>
