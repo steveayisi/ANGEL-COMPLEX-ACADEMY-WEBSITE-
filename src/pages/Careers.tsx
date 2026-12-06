@@ -14,6 +14,12 @@ import {
 } from "lucide-react";
 import { DatabaseService, type JobOpening } from "../lib/database";
 import { supabase } from "../supabaseClient";
+import { createSchoolEmailDraft } from "../lib/emailDrafts";
+import {
+  SCHOOL_EMAIL,
+  SCHOOL_PHONE,
+  SCHOOL_PHONE_LINK,
+} from "../lib/schoolContact";
 
 const Careers = () => {
   const [formData, setFormData] = useState({
@@ -30,6 +36,7 @@ const Careers = () => {
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "success" | "error"
   >("idle");
+  const [emailDraft, setEmailDraft] = useState<string | null>(null);
   const [openPositions, setOpenPositions] = useState<JobOpening[]>([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
 
@@ -85,6 +92,7 @@ const Careers = () => {
 
     setIsSubmitting(true);
     setSubmitStatus("idle");
+    setEmailDraft(null);
 
     try {
       let resumeUrl = "";
@@ -124,9 +132,30 @@ const Careers = () => {
       );
 
       if (result.success) {
+        const position =
+          openPositions.find((job) => job.id === formData.position)?.title ??
+          "the selected position";
+        const reference = result.data?.id ?? "submitted online";
+        setEmailDraft(
+          createSchoolEmailDraft(
+            `Career application: ${position}`,
+            [
+              "Hello Angels Complex Academy,",
+              "",
+              "I submitted a career application through the website.",
+              `Application reference: ${reference}`,
+              `Name: ${formData.fullName}`,
+              `Position: ${position}`,
+              `Email: ${formData.email}`,
+              `Phone: ${formData.phone}`,
+              "",
+              "My application and uploaded CV are saved on the website. I will attach my CV to this email if needed.",
+            ].join("\n"),
+          ),
+        );
         setSubmitStatus("success");
 
-        // Reset form after 3 seconds
+        // Reset the fields while keeping the confirmation and email draft available.
         setTimeout(() => {
           setFormData({
             fullName: "",
@@ -137,7 +166,6 @@ const Careers = () => {
             resume: null,
           });
           setErrors({});
-          setSubmitStatus("idle");
         }, 3000);
       } else {
         setSubmitStatus("error");
@@ -296,114 +324,175 @@ const Careers = () => {
       {/* Open Positions */}
       <section className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Current Openings
-            </h2>
-            <p className="text-xl text-gray-600">
-              Explore opportunities to make a difference
-            </p>
+          <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <p className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-blue-700">
+                Careers at Angels Academy
+              </p>
+              <h2 className="text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">
+                Current opportunities
+              </h2>
+              <p className="mt-3 text-lg leading-relaxed text-slate-600">
+                Join a committed school community and help learners grow with
+                confidence.
+              </p>
+            </div>
+            {!loadingJobs && openPositions.length > 0 && (
+              <div className="inline-flex w-fit items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                {openPositions.length}{" "}
+                {openPositions.length === 1 ? "open role" : "open roles"}
+              </div>
+            )}
           </div>
 
           {loadingJobs ? (
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-              <p className="text-gray-600 mt-4">Loading job openings...</p>
+            <div
+              className="rounded-2xl border border-slate-200 bg-white py-16 text-center shadow-sm"
+              role="status"
+            >
+              <div className="inline-block h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-700" />
+              <p className="mt-4 font-medium text-slate-600">
+                Loading current opportunities...
+              </p>
             </div>
           ) : openPositions.length === 0 ? (
-            <div className="bg-white rounded-lg shadow-md p-8 text-center">
-              <p className="text-gray-600 text-lg">
-                No job openings available at the moment.
-              </p>
-              <p className="text-gray-500">
-                Please check back later or contact us directly.
+            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-700">
+                <Briefcase className="h-7 w-7" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900">
+                No current vacancies
+              </h3>
+              <p className="mx-auto mt-2 max-w-xl leading-relaxed text-slate-600">
+                There are no advertised roles right now. Please check back for
+                future opportunities or{" "}
+                <a
+                  className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 hover:text-blue-900"
+                  href={`mailto:${SCHOOL_EMAIL}`}
+                >
+                  contact the school
+                </a>
+                .
               </p>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-7">
               {openPositions.map((position, index) => (
-                <div
-                  key={index}
-                  className="bg-white rounded-lg shadow-md p-8 hover:shadow-lg transition-shadow"
+                <article
+                  key={position.id ?? `${position.title}-${index}`}
+                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg"
                 >
-                  <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-6">
-                    <div className="flex-1">
-                      <h3 className="text-2xl font-bold text-gray-900 mb-2">
-                        {position.title}
-                      </h3>
-                      <div className="flex flex-wrap gap-4 text-sm text-gray-600 mb-4">
-                        <span className="flex items-center">
-                          <Briefcase className="h-4 w-4 mr-1" />
-                          {position.department}
-                        </span>
-                        <span className="flex items-center">
-                          <Clock className="h-4 w-4 mr-1" />
-                          {position.type}
-                        </span>
-                        <span className="flex items-center">
-                          <MapPin className="h-4 w-4 mr-1" />
-                          {position.location}
-                        </span>
-                        <span className="flex items-center">
-                          <DollarSign className="h-4 w-4 mr-1" />
-                          {position.salary}
-                        </span>
+                  <div className="border-b border-slate-100 bg-gradient-to-r from-white to-blue-50/60 px-6 py-6 md:px-8">
+                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                      <div className="flex min-w-0 items-start gap-4">
+                        <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 sm:flex">
+                          <Briefcase className="h-6 w-6" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="mb-1 text-xs font-bold uppercase tracking-wider text-blue-700">
+                            Career opportunity
+                          </p>
+                          <h3 className="text-2xl font-bold leading-tight text-slate-950 md:text-3xl">
+                            {position.title}
+                          </h3>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            {[
+                              {
+                                icon: Briefcase,
+                                value: position.department,
+                              },
+                              { icon: Clock, value: position.type },
+                              { icon: MapPin, value: position.location },
+                              {
+                                icon: DollarSign,
+                                value: position.salary,
+                              },
+                            ]
+                              .filter((item) => item.value.trim())
+                              .map((item, itemIndex) => (
+                                <span
+                                  key={`${item.value}-${itemIndex}`}
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700"
+                                >
+                                  <item.icon className="h-4 w-4 text-blue-700" />
+                                  {item.value}
+                                </span>
+                              ))}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData((current) => ({
+                            ...current,
+                            position: position.id ?? "other",
+                          }));
+                          document
+                            .getElementById("application-form")
+                            ?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+                        aria-label={`Apply for ${position.title}`}
+                      >
+                        Apply for this role
+                        <FileText className="ml-2 h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-7 md:px-8">
+                    <div className="mb-7">
+                      <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500">
+                        Role overview
+                      </h4>
+                      <p className="mt-2 max-w-4xl leading-relaxed text-slate-700">
+                        {position.description}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-7 border-t border-slate-100 pt-6 md:grid-cols-2 md:gap-10">
+                      <div>
+                        <h4 className="mb-4 flex items-center gap-2 font-bold text-slate-900">
+                          <CheckCircle className="h-5 w-5 text-emerald-600" />
+                          What you’ll bring
+                        </h4>
+                        <ul className="space-y-3">
+                          {position.requirements.map((requirement, itemIndex) => (
+                            <li
+                              key={`${requirement}-${itemIndex}`}
+                              className="flex items-start gap-3 text-sm leading-relaxed text-slate-700"
+                            >
+                              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                              <span>{requirement}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div>
+                        <h4 className="mb-4 flex items-center gap-2 font-bold text-slate-900">
+                          <Briefcase className="h-5 w-5 text-blue-700" />
+                          Key responsibilities
+                        </h4>
+                        <ul className="space-y-3">
+                          {position.responsibilities.map(
+                            (responsibility, itemIndex) => (
+                              <li
+                                key={`${responsibility}-${itemIndex}`}
+                                className="flex items-start gap-3 text-sm leading-relaxed text-slate-700"
+                              >
+                                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
+                                <span>{responsibility}</span>
+                              </li>
+                            ),
+                          )}
+                        </ul>
                       </div>
                     </div>
-                    <button
-                      onClick={() => {
-                        setFormData({
-                          ...formData,
-                          position: position.id || position.title,
-                        });
-                        document
-                          .getElementById("application-form")
-                          ?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors mt-4 lg:mt-0"
-                    >
-                      Apply Now
-                    </button>
                   </div>
-
-                  <p className="text-gray-700 mb-6">{position.description}</p>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-3">
-                        Requirements:
-                      </h4>
-                      <ul className="space-y-2">
-                        {position.requirements.map((req, reqIndex) => (
-                          <li
-                            key={reqIndex}
-                            className="flex items-start text-gray-700"
-                          >
-                            <CheckCircle className="h-5 w-5 text-green-600 mr-2 flex-shrink-0 mt-0.5" />
-                            <span>{req}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h4 className="font-semibold text-gray-900 mb-3">
-                        Responsibilities:
-                      </h4>
-                      <ul className="space-y-2">
-                        {position.responsibilities.map((resp, respIndex) => (
-                          <li
-                            key={respIndex}
-                            className="flex items-start text-gray-700"
-                          >
-                            <CheckCircle className="h-5 w-5 text-blue-600 mr-2 flex-shrink-0 mt-0.5" />
-                            <span>{resp}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
+                </article>
               ))}
             </div>
           )}
@@ -433,10 +522,24 @@ const Careers = () => {
               </div>
               <p className="text-green-700 mt-2">
                 Thank you for your interest in joining Angels Complex Academy.
-                We have received your application and will review it carefully.
-                If your qualifications match our requirements, we will contact
-                you within 5-7 business days.
+                Your application has been saved. To notify the school by email,
+                open the draft below and press Send.
               </p>
+              {emailDraft && (
+                <div className="mt-4">
+                  <a
+                    className="inline-flex items-center rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800"
+                    href={emailDraft}
+                  >
+                    <Mail className="mr-2 h-5 w-5" />
+                    Open email draft
+                  </a>
+                  <p className="mt-2 text-sm text-green-800">
+                    Your CV is saved with the online application. Attach the
+                    original file to the email if you want to send it directly.
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
@@ -685,18 +788,18 @@ const Careers = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <a
-                href="mailto:hr@angelscomplexacademy.edu.gh"
+                href={`mailto:${SCHOOL_EMAIL}`}
                 className="flex items-center text-blue-600 hover:text-blue-700"
               >
                 <Mail className="h-5 w-5 mr-2" />
-                hr@angelscomplexacademy.edu.gh
+                {SCHOOL_EMAIL}
               </a>
               <a
-                href="tel:+233244690571"
+                href={`tel:${SCHOOL_PHONE_LINK}`}
                 className="flex items-center text-blue-600 hover:text-blue-700"
               >
                 <Phone className="h-5 w-5 mr-2" />
-                +233 24 469 0571
+                {SCHOOL_PHONE}
               </a>
             </div>
           </div>

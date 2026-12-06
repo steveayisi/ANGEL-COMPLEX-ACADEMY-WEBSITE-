@@ -86,6 +86,15 @@ Replace the placeholder values with your actual Supabase credentials.
 3. Try submitting a test application
 4. Check your Supabase dashboard → "Table Editor" → "admissions" to see the data
 
+## Step 5: Email the School
+
+After a successful form submission, the website offers a prefilled email draft
+addressed to `angelsacademyghana@gmail.com`. This uses the visitor's email app
+and does not require a separate website email service or provider account.
+The visitor must have an email app configured and press Send. Career
+applicants should attach their CV to the draft if they want to email a copy;
+the uploaded CV remains available with the online application.
+
 ## Database Features
 
 ### Automatic Features
@@ -158,7 +167,7 @@ ORDER BY created_at DESC;
 
 ## Future Enhancements
 
-1. **Email Notifications** - Alert on new applications
+1. **Automated Email Notifications** - Alert on new applications
 2. **Payment Integration** - Handle application fees
 3. **SMS Notifications** - Send status updates
 4. **Reporting** - Generate admission reports

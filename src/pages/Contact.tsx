@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { DatabaseService } from "../lib/database";
+import { createSchoolEmailDraft } from "../lib/emailDrafts";
+import { SCHOOL_EMAIL } from "../lib/schoolContact";
 import {
   Phone,
   Mail,
@@ -25,16 +27,42 @@ const Contact = () => {
   const [submitStatus, setSubmitStatus] = useState<"success" | "error" | null>(
     null,
   );
+  const [emailDraft, setEmailDraft] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus(null);
+    setEmailDraft(null);
 
     try {
       const result = await DatabaseService.submitContactMessage(formData);
 
       if (result.success) {
+        const reference = result.data?.id ?? "submitted online";
+        const messagePreview =
+          formData.message.length > 500
+            ? `${formData.message.slice(0, 500)}...`
+            : formData.message;
+        setEmailDraft(
+          createSchoolEmailDraft(
+            `Website message: ${formData.subject}`,
+            [
+              "Hello Angels Complex Academy,",
+              "",
+              "I sent a message through the school website.",
+              `Message reference: ${reference}`,
+              `Name: ${formData.name}`,
+              `Email: ${formData.email}`,
+              `Phone: ${formData.phone || "Not provided"}`,
+              `Subject: ${formData.subject}`,
+              "",
+              messagePreview,
+              "",
+              "The full message is saved on the website.",
+            ].join("\n"),
+          ),
+        );
         setSubmitStatus("success");
         setFormData({
           name: "",
@@ -43,7 +71,6 @@ const Contact = () => {
           subject: "",
           message: "",
         });
-        setTimeout(() => setSubmitStatus(null), 5000);
       } else {
         setSubmitStatus("error");
         console.error("Submission error:", result.error);
@@ -82,7 +109,7 @@ const Contact = () => {
       icon: Mail,
       title: "Email Addresses",
       details: [
-        "angelsaacademyghana@gmail",
+        SCHOOL_EMAIL,
         // "admissions@angelscomplexacademy.edu.gh",
         // "head@angelscomplexacademy.edu.gh",
       ],
@@ -293,11 +320,27 @@ const Contact = () => {
                 </div>
 
                 {submitStatus === "success" && (
-                  <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex items-center">
-                    <CheckCircle className="h-5 w-5 mr-2" />
-                    <span>
-                      Message sent successfully! We'll get back to you soon.
-                    </span>
+                  <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
+                    <div className="flex items-center">
+                      <CheckCircle className="h-5 w-5 mr-2" />
+                      <span>
+                        Message saved successfully! We'll get back to you soon.
+                      </span>
+                    </div>
+                    {emailDraft && (
+                      <div className="mt-3">
+                        <p className="text-sm text-green-800">
+                          To notify the school, open the draft and press Send.
+                        </p>
+                        <a
+                          className="mt-2 inline-flex items-center rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800"
+                          href={emailDraft}
+                        >
+                          <Mail className="mr-2 h-5 w-5" />
+                          Open email draft
+                        </a>
+                      </div>
+                    )}
                   </div>
                 )}
                 {submitStatus === "error" && (

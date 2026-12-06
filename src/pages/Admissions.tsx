@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { DatabaseService, type AdmissionData } from "../lib/database";
+import { createSchoolEmailDraft } from "../lib/emailDrafts";
+import { SCHOOL_EMAIL } from "../lib/schoolContact";
 import {
   Calendar,
   CheckCircle,
@@ -35,18 +37,8 @@ const Admissions = () => {
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "success" | "error"
   >("idle");
+  const [emailDraft, setEmailDraft] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string>("");
-
-  // Auto-hide success message after 10 seconds
-  useEffect(() => {
-    if (submitStatus === "success") {
-      const timer = setTimeout(() => {
-        setSubmitStatus("idle");
-      }, 10000); // Hide after 10 seconds
-
-      return () => clearTimeout(timer);
-    }
-  }, [submitStatus]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -94,6 +86,7 @@ const Admissions = () => {
 
     setIsSubmitting(true);
     setSubmitStatus("idle");
+    setEmailDraft(null);
     setSubmitError("");
 
     try {
@@ -117,6 +110,27 @@ const Admissions = () => {
       const result = await DatabaseService.submitAdmission(admissionData);
 
       if (result.success) {
+        const reference = result.data?.id ?? "submitted online";
+        setEmailDraft(
+          createSchoolEmailDraft(
+            `Admission application: ${formData.childName}`,
+            [
+              "Hello Angels Complex Academy,",
+              "",
+              "I submitted an admission application through the website.",
+              `Application reference: ${reference}`,
+              `Parent/Guardian: ${formData.parentName}`,
+              `Parent email: ${formData.email}`,
+              `Parent phone: ${formData.phone}`,
+              `Child: ${formData.childName}`,
+              `Age: ${formData.age}`,
+              `Gender: ${formData.childGender}`,
+              `Requested level: ${formData.level}`,
+              "",
+              "Please review the full application saved on the website.",
+            ].join("\n"),
+          ),
+        );
         setSubmitStatus("success");
         // Reset form after a delay to allow user to see success message
         setTimeout(() => {
@@ -583,6 +597,21 @@ const Admissions = () => {
                     have received your application and will contact you within
                     24-48 hours to discuss the next steps.
                   </p>
+                  {emailDraft && (
+                    <div className="mt-4">
+                      <p className="text-green-800">
+                        To notify the school by email, open the draft below and
+                        press Send.
+                      </p>
+                      <a
+                        className="mt-2 inline-flex items-center rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800"
+                        href={emailDraft}
+                      >
+                        <Mail className="mr-2 h-5 w-5" />
+                        Open email draft
+                      </a>
+                    </div>
+                  )}
                   <p className="text-green-600 text-sm mt-2 font-medium">
                     Application ID: #{Date.now().toString().slice(-6)} |
                     Submitted on {new Date().toLocaleDateString()}
@@ -968,9 +997,12 @@ const Admissions = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-lg">Email</h3>
-                    <p className="text-gray-600">
-                      angelsacademyghana@gmail.com
-                    </p>
+                    <a
+                      className="text-gray-600 hover:text-blue-600"
+                      href={`mailto:${SCHOOL_EMAIL}`}
+                    >
+                      {SCHOOL_EMAIL}
+                    </a>
                   </div>
                 </div>
                 <div className="flex items-start space-x-4">

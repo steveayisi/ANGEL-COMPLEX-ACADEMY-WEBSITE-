@@ -2,6 +2,11 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Phone, Mail, MapPin } from "lucide-react";
 import logoAngels from "../assets/logoAngels.jpg"; // Import your logo
+import {
+  SCHOOL_EMAIL,
+  SCHOOL_PHONE,
+  SCHOOL_PHONE_LINK,
+} from "../lib/schoolContact";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -176,13 +181,21 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               <div className="space-y-2">
                 <div className="flex items-center space-x-2">
                   <Phone className="h-4 w-4 text-blue-400" />
-                  <span className="text-gray-400">+233 20 500 1335</span>
+                  <a
+                    className="text-gray-400 hover:text-white"
+                    href={`tel:${SCHOOL_PHONE_LINK}`}
+                  >
+                    {SCHOOL_PHONE}
+                  </a>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Mail className="h-4 w-4 text-blue-400" />
-                  <span className="text-gray-400">
-                    angelsacademyghana@gmail.com
-                  </span>
+                  <a
+                    className="text-gray-400 hover:text-white"
+                    href={`mailto:${SCHOOL_EMAIL}`}
+                  >
+                    {SCHOOL_EMAIL}
+                  </a>
                 </div>
                 <div className="flex items-center space-x-2">
                   <MapPin className="h-4 w-4 text-blue-400" />
