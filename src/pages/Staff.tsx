@@ -207,7 +207,7 @@ const Staff = () => {
               {keyStaff.map((staff) => (
                 <div
                   key={staff.id || staff.name}
-                  className="bg-white rounded-lg shadow-lg p-8 hover:shadow-xl transition-shadow"
+                  className="glass-panel rounded-lg p-8 transition-shadow hover:shadow-xl"
                 >
                   <div className="text-center mb-6">
                     <div className="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden bg-gradient-to-br from-blue-100 to-purple-100">

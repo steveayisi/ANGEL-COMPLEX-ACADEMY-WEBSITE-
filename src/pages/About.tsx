@@ -203,7 +203,7 @@ const About = () => {
                       index % 2 === 0 ? "pr-8" : "pl-8"
                     }`}
                   >
-                    <div className="bg-white p-6 rounded-lg shadow-md">
+                    <div className="glass-panel p-6 rounded-lg">
                       <div className="text-blue-600 font-semibold text-sm mb-2">
                         {achievement.year}
                       </div>
@@ -236,7 +236,7 @@ const About = () => {
             {facilities.map((facility, index) => (
               <div
                 key={index}
-                className="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow"
+                className="glass-panel p-6 rounded-lg transition-shadow hover:shadow-lg"
               >
                 <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mb-4">
                   <facility.icon className="h-6 w-6 text-blue-600" />

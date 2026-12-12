@@ -284,7 +284,7 @@ const Clubs = () => {
             {clubs.map((club, index) => (
               <div
                 key={index}
-                className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow p-6"
+                className="glass-panel rounded-lg transition-shadow hover:shadow-lg p-6"
               >
                 <div className="flex items-center mb-4">
                   <div className={`p-3 rounded-full ${club.color} mr-4`}>

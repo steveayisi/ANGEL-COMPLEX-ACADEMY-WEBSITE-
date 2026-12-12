@@ -435,7 +435,7 @@ const Careers = () => {
               {openPositions.map((position, index) => (
                 <article
                   key={position.id ?? `${position.title}-${index}`}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg"
+                  className="glass-panel overflow-hidden rounded-2xl transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg"
                 >
                   <div className="border-b border-slate-100 bg-gradient-to-r from-white to-blue-50/60 px-6 py-6 md:px-8">
                     <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">

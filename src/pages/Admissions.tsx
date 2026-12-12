@@ -431,7 +431,7 @@ const Admissions = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Age Requirements */}
-            <div className="bg-white p-8 rounded-lg shadow-lg">
+            <div className="glass-panel p-8 rounded-lg">
               <h3 className="text-2xl font-bold text-gray-900 mb-6">
                 Age Requirements
               </h3>
@@ -472,7 +472,7 @@ const Admissions = () => {
             </div>
 
             {/* Additional Requirements */}
-            <div className="bg-white p-8 rounded-lg shadow-lg">
+            <div className="glass-panel p-8 rounded-lg">
               <h3 className="text-2xl font-bold text-gray-900 mb-6">
                 Additional Criteria
               </h3>

@@ -192,7 +192,7 @@ const Home = () => {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 h-full flex items-center">
-          <div className="text-center">
+          <div className="glass-panel-dark mx-auto max-w-4xl rounded-3xl p-6 text-center sm:p-10">
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
               Welcome to{" "}
               <span className="text-yellow-400">Angels Complex Academy</span>
@@ -281,7 +281,7 @@ const Home = () => {
             {levels.map((level, index) => (
               <div
                 key={index}
-                className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
+                className="glass-panel rounded-lg p-6 transition-shadow hover:shadow-lg"
               >
                 <div
                   className={`inline-block px-3 py-1 rounded-full text-sm font-medium mb-4 ${level.color}`}
@@ -316,7 +316,7 @@ const Home = () => {
             {enrollmentSteps.map((step) => (
               <article
                 key={step.number}
-                className="flex flex-col rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+                className="glass-panel flex flex-col rounded-xl p-6 transition-shadow hover:shadow-md"
               >
                 <div className="mb-5 flex items-center justify-between">
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
