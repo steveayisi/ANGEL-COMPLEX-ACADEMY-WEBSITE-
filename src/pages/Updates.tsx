@@ -290,7 +290,7 @@ const Updates = () => {
 
       {selectedNews && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-2 backdrop-blur-sm sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="selected-news-title"
@@ -298,7 +298,7 @@ const Updates = () => {
             if (event.target === event.currentTarget) setSelectedNews(null);
           }}
         >
-          <div className="glass-panel flex h-[92vh] max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl ring-1 ring-white/10">
+          <div className="glass-panel flex h-[96vh] max-h-[96dvh] w-full max-w-7xl flex-col overflow-hidden rounded-2xl ring-1 ring-white/10">
             <header className="flex items-start justify-between gap-5 border-b border-slate-100 px-5 py-5 sm:px-8">
               <div className="min-w-0">
                 <span
