@@ -35,6 +35,8 @@ export default function AdminUpdates() {
   ];
   const [updates, setUpdates] = useState<NewsUpdate[]>([]);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingUpdate, setEditingUpdate] = useState<NewsUpdate | null>(null);
   const [adminName, setAdminName] = useState("");
@@ -188,31 +190,63 @@ export default function AdminUpdates() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving || uploadingMedia) {
+      return;
+    }
 
-    if (editingUpdate) {
-      const result = await DatabaseService.updateNewsUpdate(
-        editingUpdate.id!,
-        formData,
+    setSaving(true);
+    setSaveMessage("");
+
+    try {
+      if (editingUpdate) {
+        if (!editingUpdate.id) {
+          alert("Cannot edit this update because it has no ID.");
+          return;
+        }
+
+        const result = await DatabaseService.updateNewsUpdate(
+          editingUpdate.id,
+          formData,
+        );
+        if (!result.success || !result.data) {
+          alert("Failed to edit update: " + (result.error || "No update returned."));
+          return;
+        }
+
+        setUpdates((current) =>
+          current
+            .map((update) =>
+              update.id === result.data.id ? result.data : update,
+            )
+            .sort((left, right) => right.date.localeCompare(left.date)),
+        );
+        setSaveMessage("Update edited successfully.");
+      } else {
+        const result = await DatabaseService.createUpdate(formData as NewsUpdate);
+        if (!result.success || !result.data) {
+          alert("Failed to create update: " + (result.error || "No update returned."));
+          return;
+        }
+
+        setUpdates((current) =>
+          [...current, result.data].sort((left, right) =>
+            right.date.localeCompare(left.date),
+          ),
+        );
+        setSaveMessage("Update created successfully.");
+      }
+
+      setShowForm(false);
+      setEditingUpdate(null);
+      resetForm();
+    } catch (error) {
+      console.error("Error saving update:", error);
+      alert(
+        "Failed to save update: " +
+          (error instanceof Error ? error.message : "Unexpected error."),
       );
-      if (result.success) {
-        alert("Update edited successfully!");
-        setShowForm(false);
-        setEditingUpdate(null);
-        resetForm();
-        fetchUpdates();
-      } else {
-        alert("Failed to edit update: " + result.error);
-      }
-    } else {
-      const result = await DatabaseService.createUpdate(formData as NewsUpdate);
-      if (result.success) {
-        alert("Update created successfully!");
-        setShowForm(false);
-        resetForm();
-        fetchUpdates();
-      } else {
-        alert("Failed to create update: " + result.error);
-      }
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -380,6 +414,7 @@ export default function AdminUpdates() {
                 onClick={() => {
                   setShowForm(true);
                   setEditingUpdate(null);
+                  setSaveMessage("");
                   resetForm();
                 }}
                 className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -388,6 +423,15 @@ export default function AdminUpdates() {
                 <span>Add New Update</span>
               </button>
             </div>
+
+            {saveMessage && (
+              <p
+                className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+                role="status"
+              >
+                {saveMessage}
+              </p>
+            )}
 
             {loading ? (
               <div className="text-center py-12">
@@ -482,7 +526,10 @@ export default function AdminUpdates() {
                             )}
                           </button>
                           <button
-                            onClick={() => handleEdit(update)}
+                            onClick={() => {
+                              setSaveMessage("");
+                              handleEdit(update);
+                            }}
                             className="text-blue-600 hover:text-blue-800"
                             aria-label={`Edit ${update.title}`}
                             title="Edit update"
@@ -895,18 +942,24 @@ export default function AdminUpdates() {
               <div className="flex space-x-4">
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  disabled={saving || uploadingMedia}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {editingUpdate ? "Update" : "Create"}
+                  {saving
+                    ? "Saving..."
+                    : editingUpdate
+                      ? "Update"
+                      : "Create"}
                 </button>
                 <button
                   type="button"
+                  disabled={saving}
                   onClick={() => {
                     setShowForm(false);
                     setEditingUpdate(null);
                     resetForm();
                   }}
-                  className="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400"
+                  className="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Cancel
                 </button>
