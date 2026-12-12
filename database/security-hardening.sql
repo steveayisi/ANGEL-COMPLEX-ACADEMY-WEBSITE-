@@ -172,7 +172,7 @@ VALUES (
   'news-media',
   true,
   52428800,
-  ARRAY['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm']
+  ARRAY['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime']
 )
 ON CONFLICT (id) DO UPDATE
 SET public = true,
@@ -182,7 +182,8 @@ SET public = true,
       'image/png',
       'image/webp',
       'video/mp4',
-      'video/webm'
+      'video/webm',
+      'video/quicktime'
     ];
 
 DROP POLICY IF EXISTS "Public applications bucket upload" ON storage.objects;

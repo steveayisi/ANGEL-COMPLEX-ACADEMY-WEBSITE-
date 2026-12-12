@@ -36,7 +36,8 @@ Run each file as a complete query and check that Supabase reports success:
 The hardening migration only applies table policies to tables that already
 exist, so run the table setup files first. It is designed to be safe to rerun.
 The `applications` bucket is private and accepts resumes up to 5 MB. The
-`news-media` bucket is public for viewing and accepts images/videos up to 50 MB;
+`news-media` bucket is public for viewing and accepts JPEG, PNG, and WebP images
+and MP4, WebM, and QuickTime (MOV) videos up to 50 MB;
 only allowlisted administrators can upload to it.
 
 For an existing project, check **Table Editor** and run setup SQL only for

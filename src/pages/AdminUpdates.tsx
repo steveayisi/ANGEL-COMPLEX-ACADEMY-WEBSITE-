@@ -128,6 +128,7 @@ export default function AdminUpdates() {
       "image/webp",
       "video/mp4",
       "video/webm",
+      "video/quicktime",
     ]);
     const invalidFile = files.find(
       (file) => !allowedTypes.has(file.type) || file.size > 50 * 1024 * 1024,
@@ -648,15 +649,19 @@ export default function AdminUpdates() {
                 <input
                   type="file"
                   multiple
-                  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov"
                   id="news-media"
-                  onChange={(e) =>
-                    e.target.files && handleMediaUpload(e.target.files)
-                  }
+                  disabled={uploadingMedia}
+                  onChange={(e) => {
+                    if (e.target.files) {
+                      void handleMediaUpload(e.target.files);
+                    }
+                    e.target.value = "";
+                  }}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
                 <p className="text-xs text-gray-500 mt-2">
-                  Upload 2 or more images and videos (MP4/WebM/MOV supported).
+                  Upload images or videos (MP4/WebM/MOV), up to 50 MB each.
                 </p>
                 {uploadingMedia && (
                   <div className="mt-2 flex items-center text-blue-600">

@@ -2,10 +2,13 @@
 
 ## 1. Create Database Table in Supabase
 
-1. Log in to your Supabase dashboard
-2. Navigate to SQL Editor
-3. Copy and paste the SQL from `database/news_updates.sql`
-4. Click "Run" to execute the SQL
+1. Log in to your Supabase dashboard and navigate to SQL Editor.
+2. Run `database/news_updates.sql` to create the updates table.
+3. Run `database/security-hardening.sql` to configure the public `news-media`
+   storage bucket and admin-only upload permissions. If the bucket already
+   exists, rerunning this migration updates its accepted media types.
+4. Add the admin's Supabase Auth user UUID to `public.admin_users` as described
+   in `database/README.md`; otherwise media uploads will be rejected.
 
 The SQL will:
 - Create the `news_updates` table
@@ -81,10 +84,10 @@ The SQL will:
 4. A preview will appear once uploaded
 5. Image is automatically stored in Supabase Storage
 
-### Image Requirements:
-- Supported formats: JPG, PNG, GIF, WebP
-- Recommended size: 1200x800 pixels
-- File size: Keep under 2MB for best performance
+### Media Requirements:
+- Images: JPEG, PNG, or WebP
+- Videos: MP4, WebM, or MOV
+- File size: Up to 50 MB per file
 
 ## 6. Best Practices
 

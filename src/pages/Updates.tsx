@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,6 +25,7 @@ const Updates = () => {
   const [loading, setLoading] = useState(true);
   const [selectedNews, setSelectedNews] = useState<NewsWithMedia | null>(null);
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
+  const articleContentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchUpdates = async () => {
@@ -47,6 +48,7 @@ const Updates = () => {
   useEffect(() => {
     if (!selectedNews) return;
 
+    articleContentRef.current?.scrollTo(0, 0);
     const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSelectedNews(null);
@@ -289,7 +291,7 @@ const Updates = () => {
 
       {selectedNews && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 bg-white"
           role="dialog"
           aria-modal="true"
           aria-labelledby="selected-news-title"
@@ -297,7 +299,7 @@ const Updates = () => {
             if (event.target === event.currentTarget) setSelectedNews(null);
           }}
         >
-          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-white/10">
+          <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white">
             <header className="flex items-start justify-between gap-5 border-b border-slate-100 px-5 py-5 sm:px-8">
               <div className="min-w-0">
                 <span
@@ -357,7 +359,30 @@ const Updates = () => {
               </div>
             </header>
 
-            <div className="overflow-y-auto">
+            <div
+              ref={articleContentRef}
+              className="relative min-h-0 flex-1 overflow-y-auto"
+            >
+              <button
+                type="button"
+                onClick={() => navigateNews(-1)}
+                disabled={selectedNewsIndex <= 0}
+                className="absolute inset-y-0 left-0 z-10 flex w-14 items-center justify-center rounded-r-xl bg-slate-950/20 text-white transition hover:bg-slate-950/50 disabled:cursor-not-allowed disabled:opacity-0 sm:w-20"
+                aria-label="Previous update"
+                title="Previous update"
+              >
+                <ArrowLeft className="h-7 w-7" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateNews(1)}
+                disabled={selectedNewsIndex >= allNews.length - 1}
+                className="absolute inset-y-0 right-0 z-10 flex w-14 items-center justify-center rounded-l-xl bg-slate-950/20 text-white transition hover:bg-slate-950/50 disabled:cursor-not-allowed disabled:opacity-0 sm:w-20"
+                aria-label="Next update"
+                title="Next update"
+              >
+                <ArrowRight className="h-7 w-7" />
+              </button>
               {activeMedia ? (
                 <div className="flex min-h-64 items-center justify-center bg-slate-950 sm:min-h-96">
                   {activeMedia.type === "video" ? (
