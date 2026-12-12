@@ -137,7 +137,7 @@ export default function AdminUpdates() {
     );
     if (invalidFile) {
       alert(
-        `${invalidFile.name} must be a JPEG, PNG, WebP, MP4, or WebM file no larger than 50 MB.`,
+        `${invalidFile.name} must be a JPEG, PNG, WebP, MP4, WebM, or MOV file no larger than 50 MB.`,
       );
       return;
     }
@@ -145,44 +145,74 @@ export default function AdminUpdates() {
     try {
       setUploadingMedia(true);
 
-      const uploadedImages: string[] = [];
-      const uploadedVideos: string[] = [];
+      const uploadResults = await Promise.allSettled(
+        files.map(async (file) => {
+          const fileExt = file.name.split(".").pop() || "bin";
+          const fileName = `${crypto.randomUUID()}.${fileExt}`;
+          const filePath = `updates/${fileName}`;
 
-      for (const file of files) {
-        const fileExt = file.name.split(".").pop() || "bin";
-        const fileName = `${crypto.randomUUID()}.${fileExt}`;
-        const filePath = `updates/${fileName}`;
+          const { error: uploadError } = await supabase.storage
+            .from("news-media")
+            .upload(filePath, file);
 
-        const { error: uploadError } = await supabase.storage
-          .from("news-media")
-          .upload(filePath, file);
+          if (uploadError) {
+            throw new Error(
+              `Failed to upload ${file.name}: ${uploadError.message}`,
+            );
+          }
 
-        if (uploadError) {
-          throw new Error(
-            `Failed to upload ${file.name}: ${uploadError.message}`,
-          );
-        }
+          const {
+            data: { publicUrl },
+          } = supabase.storage.from("news-media").getPublicUrl(filePath);
 
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("news-media").getPublicUrl(filePath);
+          return {
+            publicUrl,
+            isVideo: file.type.startsWith("video/"),
+          };
+        }),
+      );
 
-        if (file.type.startsWith("video/")) {
-          uploadedVideos.push(publicUrl);
-        } else {
-          uploadedImages.push(publicUrl);
-        }
+      const uploadedImages = uploadResults.flatMap((result) =>
+        result.status === "fulfilled" && !result.value.isVideo
+          ? [result.value.publicUrl]
+          : [],
+      );
+      const uploadedVideos = uploadResults.flatMap((result) =>
+        result.status === "fulfilled" && result.value.isVideo
+          ? [result.value.publicUrl]
+          : [],
+      );
+      const failedUploads = uploadResults
+        .filter((result) => result.status === "rejected")
+        .map((result) =>
+          result.reason instanceof Error
+            ? result.reason.message
+            : String(result.reason),
+        );
+
+      if (uploadedImages.length > 0 || uploadedVideos.length > 0) {
+        syncMediaToForm({
+          images: [...media.images, ...uploadedImages],
+          videos: [...media.videos, ...uploadedVideos],
+        });
       }
 
-      syncMediaToForm({
-        images: [...media.images, ...uploadedImages],
-        videos: [...media.videos, ...uploadedVideos],
-      });
-
-      alert(`${files.length} file(s) uploaded successfully!`);
+      if (failedUploads.length > 0) {
+        const uploadedCount = files.length - failedUploads.length;
+        const summary =
+          uploadedCount > 0
+            ? `Uploaded ${uploadedCount} of ${files.length} files.`
+            : `None of the ${files.length} files uploaded.`;
+        alert(`${summary}\n${failedUploads.join("\n")}`);
+      } else {
+        alert(`${files.length} file(s) uploaded successfully!`);
+      }
     } catch (error) {
       console.error("Error uploading media:", error);
-      alert("Failed to upload media: " + (error as Error).message);
+      alert(
+        "Failed to upload media: " +
+          (error instanceof Error ? error.message : String(error)),
+      );
     } finally {
       setUploadingMedia(false);
     }
