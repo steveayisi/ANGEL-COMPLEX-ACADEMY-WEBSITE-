@@ -153,6 +153,11 @@ const Updates = () => {
       ]
     : [];
   const activeMedia = mediaItems[selectedMediaIndex];
+  const navigateMedia = (direction: -1 | 1) => {
+    setSelectedMediaIndex((index) =>
+      Math.max(0, Math.min(mediaItems.length - 1, index + direction)),
+    );
+  };
 
   return (
     <div className="bg-slate-50">
@@ -378,9 +383,29 @@ const Updates = () => {
                 </div>
               </div>
               <div className="flex flex-shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => navigateNews(-1)}
+                  disabled={selectedNewsIndex <= 0}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-label="Previous update"
+                  title="Previous update"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
                 <span className="mr-1 hidden text-xs font-medium text-slate-500 sm:inline">
                   {selectedNewsIndex + 1} of {allNews.length}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => navigateNews(1)}
+                  disabled={selectedNewsIndex >= allNews.length - 1}
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
+                  aria-label="Next update"
+                  title="Next update"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setSelectedNews(null)}
@@ -394,26 +419,10 @@ const Updates = () => {
 
             <div
               ref={articleContentRef}
-              className="relative min-h-0 flex-1 overflow-y-auto"
+              className="min-h-0 flex-1 overflow-y-auto"
             >
-              <button
-                type="button"
-                onClick={() => navigateNews(-1)}
-                disabled={selectedNewsIndex <= 0}
-                className="absolute inset-y-0 left-0 z-10 w-12 cursor-w-resize bg-transparent disabled:cursor-default sm:w-16"
-                aria-label="Previous update"
-                title="Previous update"
-              />
-              <button
-                type="button"
-                onClick={() => navigateNews(1)}
-                disabled={selectedNewsIndex >= allNews.length - 1}
-                className="absolute inset-y-0 right-0 z-10 w-12 cursor-e-resize bg-transparent disabled:cursor-default sm:w-16"
-                aria-label="Next update"
-                title="Next update"
-              />
               {activeMedia ? (
-                <div className="flex min-h-64 items-center justify-center bg-slate-950 sm:min-h-96">
+                <div className="relative flex min-h-64 items-center justify-center bg-slate-950 sm:min-h-96">
                   {activeMedia.type === "video" ? (
                     <video
                       src={activeMedia.url}
@@ -426,6 +435,33 @@ const Updates = () => {
                       alt={selectedNews.title}
                       className="max-h-[60vh] w-full object-contain"
                     />
+                  )}
+                  {mediaItems.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => navigateMedia(-1)}
+                        disabled={selectedMediaIndex <= 0}
+                        className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/65 text-white shadow-lg transition hover:bg-slate-950/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40 sm:left-5"
+                        aria-label="Previous photo or video"
+                        title="Previous photo or video"
+                      >
+                        <ChevronLeft className="h-6 w-6" />
+                      </button>
+                      <span className="absolute bottom-4 right-4 rounded-full bg-slate-950/70 px-3 py-1 text-sm font-medium text-white">
+                        {selectedMediaIndex + 1} / {mediaItems.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => navigateMedia(1)}
+                        disabled={selectedMediaIndex >= mediaItems.length - 1}
+                        className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/65 text-white shadow-lg transition hover:bg-slate-950/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40 sm:right-5"
+                        aria-label="Next photo or video"
+                        title="Next photo or video"
+                      >
+                        <ChevronRight className="h-6 w-6" />
+                      </button>
+                    </>
                   )}
                 </div>
               ) : (

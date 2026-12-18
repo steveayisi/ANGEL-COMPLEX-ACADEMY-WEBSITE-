@@ -8,17 +8,77 @@ import {
   SCHOOL_PHONE_LINK,
 } from "../lib/schoolContact";
 
+interface SchoolLogoProps {
+  festive: boolean;
+  animated?: boolean;
+}
+
+const SchoolLogo: React.FC<SchoolLogoProps> = ({
+  festive,
+  animated = false,
+}) => (
+  <span
+    className={`relative inline-flex h-12 w-12 flex-shrink-0 ${
+      animated ? "logo-slide" : ""
+    }`}
+  >
+    <img
+      src={logoAngels}
+      alt="School Logo"
+      className="h-full w-full rounded-full object-cover shadow-md"
+    />
+    {festive && (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 36 36"
+        className="pointer-events-none absolute -right-1 -top-2 h-8 w-8 rotate-12 drop-shadow-md"
+      >
+        <circle cx="27.5" cy="5.5" r="3.5" fill="#fff" stroke="#d1d5db" />
+        <path
+          d="M6 23C9 13 16 6.5 26 4.5c-2.5 6-3 11.5-1.5 16.5-5.5-1-11.5.5-15 5L6 23Z"
+          fill="#dc2626"
+          stroke="#991b1b"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M6 22c3.5-3 7-3.5 10.5-2 3.5 1.5 7 2 10.5-.5l2 4c-4 3-8.5 3.5-13 1.5-3.5-1.5-6.5-.5-9 2L5 24l1-2Z"
+          fill="#fff"
+          stroke="#d1d5db"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )}
+  </span>
+);
+
 interface LayoutProps {
   children: React.ReactNode;
 }
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showChristmasHat, setShowChristmasHat] = useState(() => {
+    const today = new Date();
+    return today.getMonth() === 11 && today.getDate() <= 25;
+  });
   const location = useLocation();
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!showChristmasHat) return;
+
+    const now = new Date();
+    const christmasEnd = new Date(now.getFullYear(), 11, 26);
+    const timeoutId = window.setTimeout(
+      () => setShowChristmasHat(false),
+      christmasEnd.getTime() - now.getTime(),
+    );
+
+    return () => window.clearTimeout(timeoutId);
+  }, [showChristmasHat]);
 
   const navigation = [
     { name: "Home", href: "/" },
@@ -39,15 +99,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center">
               <Link to="/" className="flex items-center space-x-3">
-                <div className="relative">
-                  <img
-                    src={logoAngels}
-                    alt="School Logo"
-                    className="h-12 w-12 rounded-full object-cover 
-                             logo-slide
-                             shadow-md"
-                  />
-                </div>
+                <SchoolLogo festive={showChristmasHat} animated />
                 <div>
                   <h1 className="text-xl font-bold text-gray-900">
                     Angels Complex Academy
@@ -124,11 +176,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="col-span-1 md:col-span-2">
               <div className="flex items-center space-x-3 mb-4">
-                <img
-                  src={logoAngels}
-                  alt="School Logo"
-                  className="h-12 w-12 rounded-full object-cover shadow-md"
-                />
+                <SchoolLogo festive={showChristmasHat} />
                 <div>
                   <h3 className="text-xl font-bold text-white">
                     Angels Complex Academy
