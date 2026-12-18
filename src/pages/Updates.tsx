@@ -3,8 +3,12 @@ import {
   ArrowRight,
   Bell,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Image as ImageIcon,
+  Pause,
+  Play,
   User,
   Video,
   X,
@@ -24,6 +28,8 @@ const Updates = () => {
   const [loading, setLoading] = useState(true);
   const [selectedNews, setSelectedNews] = useState<NewsWithMedia | null>(null);
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
   const articleContentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -78,10 +84,25 @@ const Updates = () => {
   const allNews = featuredWithMedia
     ? [featuredWithMedia, ...regularNews]
     : newsWithMedia;
+  const activeSlide = allNews[activeSlideIndex];
+
+  useEffect(() => {
+    if (allNews.length < 2 || isCarouselPaused || selectedNews) return;
+
+    const intervalId = window.setInterval(() => {
+      setActiveSlideIndex((index) => (index + 1) % allNews.length);
+    }, 6000);
+
+    return () => window.clearInterval(intervalId);
+  }, [allNews.length, isCarouselPaused, selectedNews]);
 
   const openNews = (news: NewsWithMedia) => {
     setSelectedNews(news);
     setSelectedMediaIndex(0);
+  };
+
+  const selectSlide = (index: number) => {
+    setActiveSlideIndex((index + allNews.length) % allNews.length);
   };
 
   const selectedNewsIndex = selectedNews
@@ -183,105 +204,138 @@ const Updates = () => {
         </section>
       ) : (
         <>
-          {featuredWithMedia && (
-            <section className="py-16">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="mb-8">
-                  <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">Featured News</h2>
-                  <p className="text-slate-600">Highlighted update from the academy.</p>
-                </div>
-                <article
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Preview update: ${featuredWithMedia.title}`}
-                  onClick={() => openNews(featuredWithMedia)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      openNews(featuredWithMedia);
-                    }
-                  }}
-                  className="glass-panel grid cursor-pointer grid-cols-1 overflow-hidden rounded-2xl transition hover:-translate-y-1 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 lg:grid-cols-12"
-                >
-                  <div className="lg:col-span-7">
-                    <img src={featuredWithMedia.media.images[0] || fallbackImage} alt={featuredWithMedia.title} className="w-full h-72 lg:h-full object-cover" />
-                  </div>
-                  <div className="lg:col-span-5 p-8">
-                    <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium mb-4 ${getCategoryColor(featuredWithMedia.category)}`}>
-                      {featuredWithMedia.category}
-                    </span>
-                    <h3 className="text-2xl md:text-3xl font-bold text-slate-900 mb-4">{featuredWithMedia.title}</h3>
-                    <div className="flex items-center gap-4 text-slate-600 mb-5">
-                      <span className="flex items-center"><Calendar className="h-4 w-4 mr-1" />{formatDate(featuredWithMedia.date)}</span>
-                      <span className="flex items-center"><User className="h-4 w-4 mr-1" />{featuredWithMedia.author}</span>
-                    </div>
-                    <p className="text-slate-700 mb-7 text-lg leading-relaxed">{featuredWithMedia.excerpt}</p>
-                    <span className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white">
-                      Read Full Story <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                </article>
-              </div>
-            </section>
-          )}
-
           <section className="py-16">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="mb-10">
-                <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">Recent News & Updates</h2>
-                <p className="text-slate-600">Professional updates with photo galleries and video highlights.</p>
-              </div>
-              {regularNews.length === 0 ? (
-                <p className="text-gray-500 text-lg text-center py-12">No updates available at this time.</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {regularNews.map((news) => (
-                    <article
-                      key={news.id || `${news.title}-${news.date}`}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Preview update: ${news.title}`}
-                      onClick={() => openNews(news)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          openNews(news);
-                        }
-                      }}
-                      className="glass-panel group cursor-pointer overflow-hidden rounded-xl transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                    >
-                      <div className="relative">
-                        <img src={news.media.images[0] || fallbackImage} alt={news.title} className="w-full h-52 object-cover" />
-                        <div className="absolute top-3 right-3 flex items-center gap-2">
-                          {news.media.images.length > 1 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-black/70 text-white">
-                              <ImageIcon className="h-3 w-3" /> {news.media.images.length}
-                            </span>
-                          )}
-                          {news.media.videos.length > 0 && (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-black/70 text-white">
-                              <Video className="h-3 w-3" /> {news.media.videos.length}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="p-6">
-                        <div className="flex items-center justify-between mb-3">
-                          <span className={`px-3 py-1 rounded-full text-sm font-medium ${getCategoryColor(news.category)}`}>{news.category}</span>
-                          <span className="flex items-center text-slate-500 text-sm"><Calendar className="h-4 w-4 mr-1" />{formatDate(news.date)}</span>
-                        </div>
-                        <h3 className="text-xl font-semibold text-slate-900 mb-2">{news.title}</h3>
-                        <p className="text-slate-600 mb-4 line-clamp-3">{news.excerpt}</p>
-                        <div className="flex items-center justify-between">
-                          <span className="flex items-center text-slate-500 text-sm"><User className="h-4 w-4 mr-1" />{news.author}</span>
-                          <span className="flex items-center text-sm font-semibold text-blue-700">
-                            Read More <ArrowRight className="h-4 w-4 ml-1" />
-                          </span>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">Latest from Angels</h2>
+                  <p className="text-slate-600">A quick look at what’s happening around the academy.</p>
                 </div>
+                {allNews.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsCarouselPaused((paused) => !paused)}
+                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    aria-label={isCarouselPaused ? "Resume automatic updates" : "Pause automatic updates"}
+                  >
+                    {isCarouselPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                    {isCarouselPaused ? "Play updates" : "Pause updates"}
+                  </button>
+                )}
+              </div>
+
+              {activeSlide ? (
+                <>
+                  <article className="glass-panel grid overflow-hidden rounded-3xl lg:min-h-[420px] lg:grid-cols-12">
+                    <button
+                      type="button"
+                      onClick={() => openNews(activeSlide)}
+                      aria-label={`Read full story: ${activeSlide.title}`}
+                      className="group relative min-h-64 w-full overflow-hidden p-0 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-blue-600 lg:col-span-7 lg:min-h-full"
+                    >
+                      <img
+                        key={activeSlide.id || activeSlide.title}
+                        src={activeSlide.media.images[0] || fallbackImage}
+                        alt={activeSlide.title}
+                        className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent lg:bg-gradient-to-r" />
+                      {activeSlide.media.videos.length > 0 && (
+                        <span className="pointer-events-none absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full bg-black/65 px-3 py-1.5 text-sm font-medium text-white">
+                          <Video className="h-4 w-4" /> Video highlight
+                        </span>
+                      )}
+                    </button>
+                    <div className="flex flex-col justify-center p-6 sm:p-9 lg:col-span-5 lg:p-10">
+                      <span className={`mb-4 w-fit rounded-full px-3 py-1 text-sm font-semibold ${getCategoryColor(activeSlide.category)}`}>
+                        {activeSlide.category}
+                      </span>
+                      <p className="mb-3 flex items-center gap-2 text-sm text-slate-500">
+                        <Calendar className="h-4 w-4" /> {formatDate(activeSlide.date)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => openNews(activeSlide)}
+                        className="mb-4 text-left text-2xl font-bold leading-tight text-slate-900 transition hover:text-blue-700 focus:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-blue-600 sm:text-3xl"
+                      >
+                        {activeSlide.title}
+                      </button>
+                      <p className="mb-6 line-clamp-4 text-base leading-relaxed text-slate-600">
+                        {activeSlide.excerpt}
+                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-4">
+                        <span className="flex items-center text-sm text-slate-500">
+                          <User className="mr-2 h-4 w-4" /> {activeSlide.author}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => openNews(activeSlide)}
+                          className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                        >
+                          Read the story <ArrowRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+
+                  {allNews.length > 1 && (
+                    <div className="mt-5 flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => selectSlide(activeSlideIndex - 1)}
+                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        aria-label="Show previous update"
+                      >
+                        <ChevronLeft className="h-5 w-5" />
+                      </button>
+                      <div className="flex flex-1 gap-3 overflow-x-auto py-1">
+                        {allNews.map((news, index) => (
+                          <button
+                            key={news.id || `${news.title}-${news.date}`}
+                            type="button"
+                            onClick={() => selectSlide(index)}
+                            aria-current={index === activeSlideIndex ? "true" : undefined}
+                            aria-label={`Preview update ${index + 1}: ${news.title}`}
+                            className={`group flex min-w-[220px] flex-1 items-center gap-3 rounded-xl border p-2 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                              index === activeSlideIndex
+                                ? "border-blue-600 bg-blue-50"
+                                : "border-slate-200 bg-white hover:border-slate-300"
+                            }`}
+                          >
+                            <img
+                              src={news.media.images[0] || fallbackImage}
+                              alt=""
+                              className="h-14 w-16 flex-shrink-0 rounded-lg object-cover"
+                            />
+                            <span className="min-w-0">
+                              <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                {news.category}
+                              </span>
+                              <span className="mt-1 block line-clamp-2 text-sm font-semibold text-slate-800">
+                                {news.title}
+                              </span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => selectSlide(activeSlideIndex + 1)}
+                        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        aria-label="Show next update"
+                      >
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+                    </div>
+                  )}
+                  <p className="mt-3 text-center text-xs text-slate-500">
+                    {activeSlideIndex + 1} of {allNews.length} updates
+                  </p>
+                </>
+              ) : (
+                <p className="glass-panel rounded-2xl py-16 text-center text-lg text-slate-500">
+                  No updates available at this time.
+                </p>
               )}
             </div>
           </section>
