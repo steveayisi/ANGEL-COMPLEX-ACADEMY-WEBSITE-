@@ -31,7 +31,7 @@ const SchoolLogo: React.FC<SchoolLogoProps> = ({
       <svg
         aria-hidden="true"
         viewBox="0 0 36 36"
-        className="pointer-events-none absolute -right-1 -top-2 h-8 w-8 rotate-12 drop-shadow-md"
+        className="pointer-events-none absolute -right-1 -top-2 h-8 w-8 rotate-12 drop-shadow-sm"
       >
         <circle cx="27.5" cy="5.5" r="3.5" fill="#fff" stroke="#d1d5db" />
         <path
@@ -59,7 +59,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showChristmasHat, setShowChristmasHat] = useState(() => {
     const today = new Date();
-    return today.getMonth() === 11 && today.getDate() <= 25;
+    return (
+      today.getMonth() === 11 ||
+      (today.getMonth() === 0 && today.getDate() <= 5)
+    );
   });
   const location = useLocation();
 
@@ -71,10 +74,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     if (!showChristmasHat) return;
 
     const now = new Date();
-    const christmasEnd = new Date(now.getFullYear(), 11, 26);
+    const januarySixth = new Date(
+      now.getFullYear() + (now.getMonth() === 11 ? 1 : 0),
+      0,
+      6,
+    );
     const timeoutId = window.setTimeout(
       () => setShowChristmasHat(false),
-      christmasEnd.getTime() - now.getTime(),
+      januarySixth.getTime() - now.getTime(),
     );
 
     return () => window.clearTimeout(timeoutId);
